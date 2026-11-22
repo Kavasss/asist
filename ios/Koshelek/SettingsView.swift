@@ -1,0 +1,176 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+private struct ShareItem: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+struct SettingsView: View {
+    @EnvironmentObject var store: Store
+    @State private var share: ShareItem?
+    @State private var importing = false
+    @State private var confirmReset = false
+    @State private var message: String?
+
+    private let currencies = ["zł", "₽", "₴", "€", "$", "₸", "Br", "сум", "₾", "֏"]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Валюта") {
+                    Picker("Валюта", selection: $store.data.currency) {
+                        ForEach(currencies, id: \.self) { Text($0).tag($0) }
+                    }
+                }
+
+                Section("Категории") {
+                    NavigationLink("Личное — расходы") { CategoriesView(scope: .personal, kind: .expense) }
+                    NavigationLink("Личное — доходы") { CategoriesView(scope: .personal, kind: .income) }
+                    NavigationLink("Бизнес — расходы") { CategoriesView(scope: .business, kind: .expense) }
+                    NavigationLink("Бизнес — доходы") { CategoriesView(scope: .business, kind: .income) }
+                }
+
+                Section {
+                    Button {
+                        run { share = ShareItem(url: try store.exportJSON()) }
+                    } label: {
+                        Label("Сохранить резервную копию", systemImage: "square.and.arrow.up")
+                    }
+                    Button {
+                        importing = true
+                    } label: {
+                        Label("Восстановить из копии", systemImage: "square.and.arrow.down")
+                    }
+                    Button {
+                        run { share = ShareItem(url: try store.exportCSV()) }
+                    } label: {
+                        Label("Выгрузить в Excel (CSV)", systemImage: "tablecells")
+                    }
+                } header: {
+                    Text("Данные")
+                } footer: {
+                    Text("Все данные хранятся только на этом iPhone. Делайте резервную копию (например, в «Файлы» → iCloud Drive), чтобы не потерять их при смене телефона.")
+                }
+
+                Section {
+                    Button("Удалить все данные", role: .destructive) { confirmReset = true }
+                }
+
+                Section {
+                    LabeledContent("Записей", value: "\(store.data.entries.count)")
+                    LabeledContent("Товаров", value: "\(store.data.products.count)")
+                    LabeledContent("Версия", value: "1.0")
+                }
+            }
+            .navigationTitle("Ещё")
+            .sheet(item: $share) { item in
+                ActivityView(items: [item.url])
+            }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+                switch result {
+                case .success(let url):
+                    run {
+                        try store.importJSON(from: url)
+                        message = "Данные восстановлены"
+                    }
+                case .failure(let err):
+                    message = err.localizedDescription
+                }
+            }
+            .confirmationDialog("Удалить все записи, товары и историю склада?",
+                                isPresented: $confirmReset, titleVisibility: .visible) {
+                Button("Удалить всё", role: .destructive) { store.resetAll() }
+            } message: {
+                Text("Это нельзя отменить. Сначала сохраните резервную копию.")
+            }
+            .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+                Button("OK", role: .cancel) {}
+            }
+        }
+    }
+
+    private func run(_ action: () throws -> Void) {
+        do { try action() } catch { message = "Ошибка: \(error.localizedDescription)" }
+    }
+}
+
+struct ActivityView: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
+}
+
+struct CategoriesView: View {
+    @EnvironmentObject var store: Store
+    let scope: Scope
+    let kind: Kind
+
+    @State private var newIcon = ""
+    @State private var newName = ""
+
+    private var list: [Category] { store.categories(scope, kind) }
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(list) { cat in
+                    HStack {
+                        Text(cat.icon)
+                        Text(cat.name)
+                        Spacer()
+                        let used = store.data.entries.filter { $0.categoryId == cat.id }.count
+                        if used > 0 {
+                            Text("\(used)").foregroundColor(.secondary)
+                        }
+                    }
+                }
+                .onDelete(perform: delete)
+                .onMove(perform: move)
+            } footer: {
+                Text("Смахните влево, чтобы удалить. Записи удалённой категории останутся как «Без категории».")
+            }
+
+            Section("Новая категория") {
+                HStack {
+                    TextField("😀", text: $newIcon)
+                        .frame(width: 44)
+                        .multilineTextAlignment(.center)
+                    TextField("Название", text: $newName)
+                }
+                Button("Добавить", action: add)
+                    .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .navigationTitle((scope == .personal ? "Личное" : "Бизнес") + (kind == .expense ? " — расходы" : " — доходы"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { EditButton() }
+    }
+
+    private func add() {
+        let icon = newIcon.trimmingCharacters(in: .whitespaces)
+        store.data.categories.append(Category(
+            id: UUID().uuidString,
+            name: newName.trimmingCharacters(in: .whitespaces),
+            icon: icon.isEmpty ? "🏷️" : String(icon.prefix(2)),
+            scope: scope, kind: kind))
+        newIcon = ""
+        newName = ""
+    }
+
+    private func delete(_ offsets: IndexSet) {
+        let ids = Set(offsets.map { list[$0].id })
+        store.data.categories.removeAll { ids.contains($0.id) }
+    }
+
+    private func move(_ from: IndexSet, _ to: Int) {
+        var sub = list
+        sub.move(fromOffsets: from, toOffset: to)
+        let others = store.data.categories.filter { !($0.scope == scope && $0.kind == kind) }
+        store.data.categories = others + sub
+    }
+}

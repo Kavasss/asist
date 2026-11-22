@@ -1,0 +1,139 @@
+import SwiftUI
+
+struct EntryEditor: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) private var dismiss
+
+    let scope: Scope
+    let entry: MoneyEntry?
+
+    @State private var kind: Kind
+    @State private var amountText: String
+    @State private var categoryId: String
+    @State private var date: Date
+    @State private var note: String
+    @State private var confirmDelete = false
+    @FocusState private var amountFocused: Bool
+
+    init(scope: Scope, entry: MoneyEntry?, initialKind: Kind) {
+        self.scope = scope
+        self.entry = entry
+        _kind = State(initialValue: entry?.kind ?? initialKind)
+        _amountText = State(initialValue: entry.map { Fmt.number($0.amount) } ?? "")
+        _categoryId = State(initialValue: entry?.categoryId ?? "")
+        _date = State(initialValue: entry?.date ?? Date())
+        _note = State(initialValue: entry?.note ?? "")
+    }
+
+    private var amount: Double? {
+        guard let v = Fmt.parse(amountText), v > 0 else { return nil }
+        return v
+    }
+
+    private var canSave: Bool { amount != nil && !categoryId.isEmpty }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Тип", selection: $kind) {
+                        Text("Расход").tag(Kind.expense)
+                        Text("Доход").tag(Kind.income)
+                    }
+                    .pickerStyle(.segmented)
+                    HStack {
+                        TextField("0", text: $amountText)
+                            .keyboardType(.decimalPad)
+                            .font(.system(size: 34, weight: .bold))
+                            .focused($amountFocused)
+                        Text(store.data.currency).font(.title2).foregroundColor(.secondary)
+                    }
+                }
+
+                Section(kind == .expense ? "На что потрачено" : "Откуда пришло") {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 8) {
+                        ForEach(store.categories(scope, kind)) { cat in
+                            Button { categoryId = cat.id } label: {
+                                VStack(spacing: 4) {
+                                    Text(cat.icon).font(.title2)
+                                    Text(cat.name)
+                                        .font(.caption2)
+                                        .lineLimit(2)
+                                        .multilineTextAlignment(.center)
+                                }
+                                .frame(maxWidth: .infinity, minHeight: 66)
+                                .padding(4)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .fill(categoryId == cat.id ? Color.accentColor.opacity(0.2) : Color(.secondarySystemBackground))
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .stroke(categoryId == cat.id ? Color.accentColor : .clear, lineWidth: 2)
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                Section {
+                    DatePicker("Дата", selection: $date, displayedComponents: .date)
+                    TextField("Комментарий", text: $note, axis: .vertical)
+                }
+
+                if entry != nil {
+                    Section {
+                        Button("Удалить запись", role: .destructive) { confirmDelete = true }
+                    } footer: {
+                        if entry?.movementId != nil {
+                            Text("Запись создана со склада. Удаление не меняет остаток товара.")
+                        }
+                    }
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle(entry == nil ? (kind == .expense ? "Новый расход" : "Новый доход") : "Запись")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Отмена") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Сохранить", action: save).disabled(!canSave)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Готово") { amountFocused = false }
+                }
+            }
+            .onChange(of: kind) { _ in
+                if !store.categories(scope, kind).contains(where: { $0.id == categoryId }) {
+                    categoryId = ""
+                }
+            }
+            .onAppear {
+                if entry == nil { amountFocused = true }
+            }
+            .confirmationDialog("Удалить запись?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Удалить", role: .destructive) {
+                    if let entry { store.deleteEntry(entry.id) }
+                    dismiss()
+                }
+            }
+        }
+    }
+
+    private func save() {
+        guard let amount else { return }
+        var e = entry ?? MoneyEntry(scope: scope, kind: kind, amount: amount, categoryId: categoryId, date: date, note: "")
+        e.kind = kind
+        e.amount = amount
+        e.categoryId = categoryId
+        e.date = date
+        e.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        store.upsert(e)
+        dismiss()
+    }
+}
