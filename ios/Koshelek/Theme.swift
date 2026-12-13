@@ -166,10 +166,10 @@ enum AppTab: Int, CaseIterable, Identifiable {
     var id: Int { rawValue }
     var title: String {
         switch self {
-        case .personal: return "Личное"
-        case .business: return "Бизнес"
-        case .stock: return "Склад"
-        case .more: return "Ещё"
+        case .personal: return tr("Личное")
+        case .business: return tr("Бизнес")
+        case .stock: return tr("Склад")
+        case .more: return tr("Ещё")
         }
     }
     var icon: String {

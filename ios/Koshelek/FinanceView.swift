@@ -46,9 +46,9 @@ struct FinanceView: View {
 .glassRow()
 
                 Section {
-                    Picker("Вид", selection: $mode) {
-                        Text("Операции").tag(0)
-                        Text("По категориям").tag(1)
+                    Picker(tr("Вид"), selection: $mode) {
+                        Text(tr("Операции")).tag(0)
+                        Text(tr("По категориям")).tag(1)
                     }
                     .pickerStyle(.segmented)
                 }
@@ -61,7 +61,7 @@ struct FinanceView: View {
                 }
             }
 .appListStyle()
-            .navigationTitle(scope == .personal ? "Личные финансы" : "Бизнес")
+            .navigationTitle(scope == .personal ? tr("Личные финансы") : tr("Бизнес"))
             .sheet(item: $editing) { entry in
                 EntryEditor(scope: scope, entry: entry, initialKind: entry.kind)
                     .environmentObject(store)
@@ -77,7 +77,7 @@ struct FinanceView: View {
         Button {
             newKind = kind
         } label: {
-            Label(kind == .expense ? "Расход" : "Доход",
+            Label(kind == .expense ? tr("Расход") : tr("Доход"),
                   systemImage: kind == .expense ? "minus.circle.fill" : "plus.circle.fill")
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
@@ -95,16 +95,16 @@ struct FinanceView: View {
         let cur = store.data.currency
         return VStack(spacing: 10) {
             HStack(spacing: 10) {
-                SummaryCard(title: "Доходы", value: Fmt.money(income, cur), color: .income)
-                SummaryCard(title: "Расходы", value: Fmt.money(expense, cur), color: .expense)
+                SummaryCard(title: tr("Доходы"), value: Fmt.money(income, cur), color: .income)
+                SummaryCard(title: tr("Расходы"), value: Fmt.money(expense, cur), color: .expense)
             }
             SummaryCard(
-                title: scope == .business ? "Прибыль за период" : "Итог за период",
+                title: scope == .business ? tr("Прибыль за период") : tr("Итог за период"),
                 value: (income - expense >= 0 ? "+" : "−") + Fmt.money(abs(income - expense), cur),
                 color: income - expense >= 0 ? .income : .expense
             )
             HStack {
-                Text(scope == .business ? "Деньги в бизнесе (всего)" : "Баланс за всё время")
+                Text(scope == .business ? tr("Деньги в бизнесе (всего)") : tr("Баланс за всё время"))
                     .foregroundColor(.secondary)
                 Spacer()
                 Text(Fmt.money(balance, cur)).bold()
@@ -117,7 +117,7 @@ struct FinanceView: View {
     @ViewBuilder private var operations: some View {
         if entries.isEmpty {
             Section {
-                Text("Пока нет записей. Нажмите «Расход» или «Доход», чтобы добавить.")
+                Text(tr("Пока нет записей. Нажмите «Расход» или «Доход», чтобы добавить."))
                     .foregroundColor(.secondary)
             }
 .glassRow()
@@ -153,13 +153,13 @@ struct FinanceView: View {
             .mapValues { $0.reduce(0) { $0 + $1.amount } }
             .sorted { $0.value > $1.value }
         Section {
-            Picker("Тип", selection: $breakdownKind) {
-                Text(scope == .business ? "Куда ушли деньги" : "Куда потратил").tag(Kind.expense)
-                Text(scope == .business ? "Откуда пришли" : "Откуда пришло").tag(Kind.income)
+            Picker(tr("Тип"), selection: $breakdownKind) {
+                Text(scope == .business ? tr("Куда ушли деньги") : tr("Куда потратил")).tag(Kind.expense)
+                Text(scope == .business ? tr("Откуда пришли") : tr("Откуда пришло")).tag(Kind.income)
             }
             .pickerStyle(.segmented)
             if rows.isEmpty {
-                Text("Нет данных за этот период").foregroundColor(.secondary)
+                Text(tr("Нет данных за этот период")).foregroundColor(.secondary)
             }
             if !rows.isEmpty {
                 CategoryReport(
@@ -188,8 +188,8 @@ struct PeriodBar: View {
             .buttonStyle(.borderless)
             Spacer()
             Menu {
-                Button("Текущий месяц") { period = .current }
-                Button("За всё время") { period = Period(month: nil) }
+                Button(tr("Текущий месяц")) { period = .current }
+                Button(tr("За всё время")) { period = Period(month: nil) }
             } label: {
                 Text(period.title).font(.headline)
             }
@@ -241,7 +241,7 @@ struct EntryRow: View {
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(Theme.glassStrong))
             VStack(alignment: .leading, spacing: 2) {
-                Text(cat.name)
+                Text(tr(cat.name))
                 if !entry.note.isEmpty {
                     Text(entry.note).font(.caption).foregroundColor(.secondary).lineLimit(2)
                 }

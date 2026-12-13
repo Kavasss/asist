@@ -17,30 +17,55 @@ struct SettingsView: View {
     @State private var confirmReset = false
     @State private var message: String?
 
-    private let currencies = ["zł", "₽", "₴", "€", "$", "₸", "Br", "сум", "₾", "֏"]
+    @AppStorage("lang") private var langId = L10n.systemDefault.rawValue
+
+    /// Символ и название валюты. Первые четыре — основные.
+    private let currencies: [(String, String)] = [
+        ("zł", "Польский злотый"), ("₽", "Российский рубль"), ("$", "Доллар США"), ("€", "Евро"),
+        ("₴", "Украинская гривна"), ("₸", "Казахстанский тенге"), ("Br", "Белорусский рубль"),
+        ("£", "Фунт стерлингов"), ("Kč", "Чешская крона"), ("₾", "Грузинский лари"),
+    ]
+
+    /// Список валют; если выбрана валюта не из списка (старая версия), показываем и её.
+    private var currencyOptions: [(String, String)] {
+        currencies.contains { $0.0 == store.data.currency }
+            ? currencies
+            : currencies + [(store.data.currency, store.data.currency)]
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 subscriptionSection
 
-                Section("Оформление") {
+                Section(tr("Оформление")) {
                     PalettePicker(selection: $paletteId)
                 }
                 .glassRow()
 
-                Section("Валюта") {
-                    Picker("Валюта", selection: $store.data.currency) {
-                        ForEach(currencies, id: \.self) { Text($0).tag($0) }
+                Section(tr("Язык и валюта")) {
+                    Picker(selection: $langId) {
+                        ForEach(Lang.allCases) { l in
+                            Text("\(l.flag)  \(l.nativeName)").tag(l.rawValue)
+                        }
+                    } label: {
+                        Label(tr("Язык"), systemImage: "globe")
+                    }
+                    Picker(selection: $store.data.currency) {
+                        ForEach(currencyOptions, id: \.0) { c in
+                            Text("\(tr(c.1)) (\(c.0))").tag(c.0)
+                        }
+                    } label: {
+                        Label(tr("Валюта"), systemImage: "banknote")
                     }
                 }
 .glassRow()
 
-                Section("Категории") {
-                    NavigationLink("Личное — расходы") { CategoriesView(scope: .personal, kind: .expense) }
-                    NavigationLink("Личное — доходы") { CategoriesView(scope: .personal, kind: .income) }
-                    NavigationLink("Бизнес — расходы") { CategoriesView(scope: .business, kind: .expense) }
-                    NavigationLink("Бизнес — доходы") { CategoriesView(scope: .business, kind: .income) }
+                Section(tr("Категории")) {
+                    NavigationLink(tr("Личное — расходы")) { CategoriesView(scope: .personal, kind: .expense) }
+                    NavigationLink(tr("Личное — доходы")) { CategoriesView(scope: .personal, kind: .income) }
+                    NavigationLink(tr("Бизнес — расходы")) { CategoriesView(scope: .business, kind: .expense) }
+                    NavigationLink(tr("Бизнес — доходы")) { CategoriesView(scope: .business, kind: .income) }
                 }
 .glassRow()
 
@@ -48,12 +73,12 @@ struct SettingsView: View {
                     Button {
                         run { share = ShareItem(url: try store.exportJSON()) }
                     } label: {
-                        Label("Сохранить резервную копию", systemImage: "square.and.arrow.up")
+                        Label(tr("Сохранить резервную копию"), systemImage: "square.and.arrow.up")
                     }
                     Button {
                         importing = true
                     } label: {
-                        Label("Восстановить из копии", systemImage: "square.and.arrow.down")
+                        Label(tr("Восстановить из копии"), systemImage: "square.and.arrow.down")
                     }
                     Button {
                         if purchases.isPro {
@@ -63,7 +88,7 @@ struct SettingsView: View {
                         }
                     } label: {
                         HStack {
-                            Label("Выгрузить в Excel (CSV)", systemImage: "tablecells")
+                            Label(tr("Выгрузить в Excel (CSV)"), systemImage: "tablecells")
                             if !purchases.isPro {
                                 Spacer()
                                 Image(systemName: "crown.fill").foregroundColor(.yellow)
@@ -71,28 +96,28 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Данные")
+                    Text(tr("Данные"))
                 } footer: {
-                    Text("Все данные хранятся только на этом iPhone. Делайте резервную копию (например, в «Файлы» → iCloud Drive), чтобы не потерять их при смене телефона.")
+                    Text(tr("Все данные хранятся только на этом iPhone. Делайте резервную копию (например, в «Файлы» → iCloud Drive), чтобы не потерять их при смене телефона."))
                 }
 .glassRow()
 
                 Section {
-                    Button("Удалить все данные", role: .destructive) { confirmReset = true }
+                    Button(tr("Удалить все данные"), role: .destructive) { confirmReset = true }
                 }
 .glassRow()
 
                 Section {
-                    LabeledContent("Записей", value: "\(store.data.entries.count)")
-                    LabeledContent("Товаров", value: "\(store.data.products.count)")
-                    LabeledContent("Версия", value: appVersion)
-                    Link("Политика конфиденциальности", destination: Purchases.privacyURL)
-                    Link("Условия использования", destination: Purchases.termsURL)
+                    LabeledContent(tr("Записей"), value: "\(store.data.entries.count)")
+                    LabeledContent(tr("Товаров"), value: "\(store.data.products.count)")
+                    LabeledContent(tr("Версия"), value: appVersion)
+                    Link(tr("Политика конфиденциальности"), destination: Purchases.privacyURL)
+                    Link(tr("Условия использования"), destination: Purchases.termsURL)
                 }
 .glassRow()
             }
 .appListStyle()
-            .navigationTitle("Ещё")
+            .navigationTitle(tr("Ещё"))
             .sheet(isPresented: $showPaywall) {
                 PaywallView(required: purchases.tier == .personal ? .pro : .personal).environmentObject(purchases)
             }
@@ -110,17 +135,17 @@ struct SettingsView: View {
                 case .success(let url):
                     run {
                         try store.importJSON(from: url)
-                        message = "Данные восстановлены"
+                        message = tr("Данные восстановлены")
                     }
                 case .failure(let err):
                     message = err.localizedDescription
                 }
             }
-            .confirmationDialog("Удалить все записи, товары и историю склада?",
+            .confirmationDialog(tr("Удалить все записи, товары и историю склада?"),
                                 isPresented: $confirmReset, titleVisibility: .visible) {
-                Button("Удалить всё", role: .destructive) { store.resetAll() }
+                Button(tr("Удалить всё"), role: .destructive) { store.resetAll() }
             } message: {
-                Text("Это нельзя отменить. Сначала сохраните резервную копию.")
+                Text(tr("Это нельзя отменить. Сначала сохраните резервную копию."))
             }
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button("OK", role: .cancel) {}
@@ -138,17 +163,17 @@ struct SettingsView: View {
                 HStack {
                     Image(systemName: "crown.fill").foregroundColor(Theme.amber)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Подписка «\(tier.title)»" + (purchases.isTrial ? " · пробный период" : "")).bold()
+                        Text(tr("Подписка «%@»", "\(tier.title)") + (purchases.isTrial ? tr(" · пробный период") : "")).bold()
                         if let date = purchases.expirationDate {
-                            Text((purchases.willRenew ? "Продлится " : "Действует до ") + Fmt.shortDate.string(from: date))
+                            Text(purchases.willRenew ? tr("Продлится %@", Fmt.shortDate.string(from: date)) : tr("Действует до %@", Fmt.shortDate.string(from: date)))
                                 .font(.caption).foregroundColor(.secondary)
                         }
                     }
                 }
                 if tier == .personal {
-                    Button("Перейти на «Всё включено» — бизнес и склад") { showPaywall = true }
+                    Button(tr("Перейти на «Всё включено» — бизнес и склад")) { showPaywall = true }
                 }
-                Button("Управлять подпиской") { manageSubscription = true }
+                Button(tr("Управлять подпиской")) { manageSubscription = true }
             } else {
                 Button {
                     showPaywall = true
@@ -156,23 +181,23 @@ struct SettingsView: View {
                     HStack {
                         Image(systemName: "crown.fill").foregroundColor(.yellow)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(purchases.trialAvailable ? "7 дней бесплатно" : "Оформить подписку").bold().foregroundColor(.primary)
-                            Text("Личное — или всё включено: бизнес, склад, Excel").font(.caption).foregroundColor(.secondary)
+                            Text(purchases.trialAvailable ? tr("7 дней бесплатно") : tr("Оформить подписку")).bold().foregroundColor(.primary)
+                            Text(tr("Личное — или всё включено: бизнес, склад, Excel")).font(.caption).foregroundColor(.secondary)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").foregroundColor(.secondary)
                     }
                 }
-                Button("Восстановить покупки") { Task { await purchases.restore() } }
+                Button(tr("Восстановить покупки")) { Task { await purchases.restore() } }
             }
         } header: {
-            Text("Подписка")
+            Text(tr("Подписка"))
         }
 .glassRow()
     }
 
     private func run(_ action: () throws -> Void) {
-        do { try action() } catch { message = "Ошибка: \(error.localizedDescription)" }
+        do { try action() } catch { message = tr("Ошибка: %@", "\(error.localizedDescription)") }
     }
 }
 
@@ -202,7 +227,7 @@ struct CategoriesView: View {
                 ForEach(list) { cat in
                     HStack {
                         Text(cat.icon)
-                        Text(cat.name)
+                        Text(tr(cat.name))
                         Spacer()
                         let used = store.data.entries.filter { $0.categoryId == cat.id }.count
                         if used > 0 {
@@ -213,24 +238,26 @@ struct CategoriesView: View {
                 .onDelete(perform: delete)
                 .onMove(perform: move)
             } footer: {
-                Text("Смахните влево, чтобы удалить. Записи удалённой категории останутся как «Без категории».")
+                Text(tr("Смахните влево, чтобы удалить. Записи удалённой категории останутся как «Без категории»."))
             }
 .glassRow()
 
-            Section("Новая категория") {
+            Section(tr("Новая категория")) {
                 HStack {
                     TextField("😀", text: $newIcon)
                         .frame(width: 44)
                         .multilineTextAlignment(.center)
-                    TextField("Название", text: $newName)
+                    TextField(tr("Название"), text: $newName)
                 }
-                Button("Добавить", action: add)
+                Button(tr("Добавить"), action: add)
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
             }
 .glassRow()
         }
 .appListStyle()
-        .navigationTitle((scope == .personal ? "Личное" : "Бизнес") + (kind == .expense ? " — расходы" : " — доходы"))
+        .navigationTitle(scope == .personal
+            ? (kind == .expense ? tr("Личное — расходы") : tr("Личное — доходы"))
+            : (kind == .expense ? tr("Бизнес — расходы") : tr("Бизнес — доходы")))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { EditButton() }
     }
@@ -287,7 +314,7 @@ struct PalettePicker: View {
                                     .foregroundColor(.white)
                             }
                         }
-                        Text(p.name)
+                        Text(tr(p.name))
                             .font(.caption2)
                             .foregroundColor(active ? .white : Theme.textDim)
                             .lineLimit(1)

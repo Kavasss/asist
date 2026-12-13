@@ -8,9 +8,9 @@ enum Tier: Int, Comparable, CaseIterable, Identifiable {
     case pro = 2
 
     var id: Int { rawValue }
-    var title: String { self == .personal ? "Личное" : "Всё включено" }
+    var title: String { self == .personal ? tr("Личное") : tr("Всё включено") }
     var subtitle: String {
-        self == .personal ? "Личные доходы и расходы" : "Личное, бизнес, склад и Excel"
+        self == .personal ? tr("Личные доходы и расходы") : tr("Личное, бизнес, склад и Excel")
     }
 
     static func < (a: Tier, b: Tier) -> Bool { a.rawValue < b.rawValue }
@@ -147,14 +147,14 @@ final class Purchases: ObservableObject {
             switch try await product.purchase() {
             case .success(let verification):
                 guard case .verified(let transaction) = verification else {
-                    errorMessage = "Покупка не прошла проверку Apple. Попробуйте ещё раз."
+                    errorMessage = tr("Покупка не прошла проверку Apple. Попробуйте ещё раз.")
                     return false
                 }
                 await transaction.finish()
                 await refresh()
                 return true
             case .pending:
-                errorMessage = "Покупка ожидает подтверждения (например, «Попросить купить»)."
+                errorMessage = tr("Покупка ожидает подтверждения (например, «Попросить купить»).")
             case .userCancelled:
                 break
             @unknown default:
@@ -177,27 +177,20 @@ final class Purchases: ObservableObject {
         }
         await refresh()
         if tier == nil {
-            errorMessage = "Активная подписка на этом Apple ID не найдена."
+            errorMessage = tr("Активная подписка на этом Apple ID не найдена.")
         }
     }
 }
 
 extension StoreKit.Product.SubscriptionPeriod {
-    /// «7 дней», «1 месяц», «1 год».
-    var russian: String {
-        let n = value
-        func plural(_ one: String, _ few: String, _ many: String) -> String {
-            let m10 = n % 10, m100 = n % 100
-            if m10 == 1 && m100 != 11 { return one }
-            if (2...4).contains(m10) && !(12...14).contains(m100) { return few }
-            return many
-        }
+    /// «7 дней», «1 month», «1 miesiąc» — на выбранном языке.
+    var localized: String {
         switch unit {
-        case .day: return "\(n) \(plural("день", "дня", "дней"))"
-        case .week: return n == 1 ? "7 дней" : "\(n * 7) дней"
-        case .month: return "\(n) \(plural("месяц", "месяца", "месяцев"))"
-        case .year: return "\(n) \(plural("год", "года", "лет"))"
-        @unknown default: return "\(n)"
+        case .day: return L10n.count(value, .day)
+        case .week: return L10n.count(value * 7, .day)
+        case .month: return L10n.count(value, .month)
+        case .year: return L10n.count(value, .year)
+        @unknown default: return "\(value)"
         }
     }
 }

@@ -7,7 +7,7 @@ enum Scope: String, Codable, CaseIterable {
 enum Kind: String, Codable, CaseIterable {
     case income, expense
 
-    var title: String { self == .income ? "Доход" : "Расход" }
+    var title: String { self == .income ? tr("Доход") : tr("Расход") }
 }
 
 struct Category: Identifiable, Codable, Hashable {
@@ -36,6 +36,8 @@ struct MoneyEntry: Identifiable, Codable, Hashable {
 enum StockUnit: String, Codable, CaseIterable {
     case kg = "кг"
     case pcs = "шт"
+
+    var label: String { tr(rawValue) }
 }
 
 struct Product: Identifiable, Codable, Hashable {
@@ -52,9 +54,9 @@ enum MoveType: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .incoming: return "Приход"
-        case .sale: return "Продажа"
-        case .writeoff: return "Списание"
+        case .incoming: return tr("Приход")
+        case .sale: return tr("Продажа")
+        case .writeoff: return tr("Списание")
         }
     }
     var icon: String {

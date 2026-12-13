@@ -1,5 +1,6 @@
 name: Koshelek
 options:
+  developmentLanguage: ru
   bundleIdPrefix: com.egorkasatkin
   deploymentTarget:
     iOS: "16.0"

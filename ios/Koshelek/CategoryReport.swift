@@ -27,7 +27,7 @@ struct CategoryReport: View {
     var body: some View {
         VStack(spacing: 14) {
             VStack(spacing: 2) {
-                Text("Всего").font(.caption).foregroundColor(.secondary)
+                Text(tr("Всего")).font(.caption).foregroundColor(.secondary)
                 Text(Fmt.money(total, currency)).font(.title2.weight(.semibold))
             }
             pie
@@ -84,7 +84,7 @@ struct CategoryReport: View {
             let dist: CGFloat = slices.count == 1 ? 0 : r * 0.62
             let x: CGFloat = center.x + CGFloat(cos(mid)) * dist
             let y: CGFloat = center.y + CGFloat(sin(mid)) * dist
-            Text(slices[i].0.name)
+            Text(tr(slices[i].0.name))
                 .font(.caption.weight(.medium))
                 .foregroundColor(.white)
                 .shadow(color: .black.opacity(0.4), radius: 2)
@@ -107,7 +107,7 @@ struct CategoryReport: View {
         let f = fraction(value)
         return HStack(spacing: 10) {
             Text(cat.icon).font(.title3)
-            Text(cat.name).lineLimit(1)
+            Text(tr(cat.name)).lineLimit(1)
             Spacer(minLength: 8)
             Text("\(Int((f * 100).rounded()))%")
                 .frame(width: 48, alignment: .trailing)

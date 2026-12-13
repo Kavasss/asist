@@ -2,9 +2,15 @@ import Foundation
 import SwiftUI
 
 enum Fmt {
-    static let ru = Locale(identifier: "ru_RU")
+    static var ru: Locale { L10n.lang.locale }
 
-    private static let moneyFormatter: NumberFormatter = {
+    /// Вызывается при смене языка: даты и числа форматируются по-новому.
+    static func applyLocale(_ l: Locale) {
+        for f in [moneyFormatter, qtyFormatter] { f.locale = l }
+        for f in [monthYear, dayTitle, shortDate] { f.locale = l }
+    }
+
+    fileprivate static let moneyFormatter: NumberFormatter = {
         let f = NumberFormatter()
         f.locale = ru
         f.numberStyle = .decimal
@@ -13,7 +19,7 @@ enum Fmt {
         return f
     }()
 
-    private static let qtyFormatter: NumberFormatter = {
+    fileprivate static let qtyFormatter: NumberFormatter = {
         let f = NumberFormatter()
         f.locale = ru
         f.numberStyle = .decimal
@@ -95,7 +101,7 @@ struct Period: Equatable {
     }
 
     var title: String {
-        guard let month else { return "За всё время" }
+        guard let month else { return tr("За всё время") }
         return Fmt.monthYear.string(from: month).capitalized(with: Fmt.ru)
     }
 

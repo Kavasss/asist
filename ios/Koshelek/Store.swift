@@ -142,7 +142,7 @@ final class Store: ObservableObject {
                 amount: m.total,
                 categoryId: m.type == .incoming ? AppData.purchaseCategoryId : AppData.saleCategoryId,
                 date: m.date,
-                note: "\(p.name): \(Fmt.qty(m.qty)) \(p.unit.rawValue)" + (m.note.isEmpty ? "" : " — \(m.note)"),
+                note: "\(p.name): \(Fmt.qty(m.qty)) \(p.unit.label)" + (m.note.isEmpty ? "" : " — \(m.note)"),
                 movementId: m.id
             )
             m.entryId = entry.id
@@ -172,11 +172,11 @@ final class Store: ObservableObject {
     }
 
     func exportCSV() throws -> URL {
-        var lines = ["Дата;Раздел;Тип;Категория;Сумма;Комментарий"]
+        var lines = [tr("Дата;Раздел;Тип;Категория;Сумма;Комментарий")]
         for e in data.entries.sorted(by: { $0.date < $1.date }) {
             let cols = [
                 Fmt.csvDate.string(from: e.date),
-                e.scope == .personal ? "Личное" : "Бизнес",
+                e.scope == .personal ? tr("Личное") : tr("Бизнес"),
                 e.kind.title,
                 category(e.categoryId).name,
                 String(format: "%.2f", e.amount).replacingOccurrences(of: ".", with: ","),
@@ -185,12 +185,12 @@ final class Store: ObservableObject {
             lines.append(cols.joined(separator: ";"))
         }
         lines.append("")
-        lines.append("Склад")
-        lines.append("Товар;Ед.;Остаток;Средняя цена закупки;Стоимость остатка")
+        lines.append(tr("Склад"))
+        lines.append(tr("Товар;Ед.;Остаток;Средняя цена закупки;Стоимость остатка"))
         for p in data.products.sorted(by: { $0.name < $1.name }) {
             lines.append([
                 p.name.replacingOccurrences(of: ";", with: ","),
-                p.unit.rawValue,
+                p.unit.label,
                 Fmt.qty(stock(p.id)),
                 String(format: "%.2f", averageCost(p.id)).replacingOccurrences(of: ".", with: ","),
                 String(format: "%.2f", stockValue(p.id)).replacingOccurrences(of: ".", with: ","),

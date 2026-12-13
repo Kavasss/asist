@@ -18,17 +18,17 @@ struct WarehouseView: View {
                     let value = store.data.products.reduce(0) { $0 + store.stockValue($1.id) }
                     let low = store.data.products.filter(store.isLow).count
                     HStack(spacing: 10) {
-                        StatTile(title: "Товаров", value: "\(store.data.products.count)", color: Theme.accentSoft)
-                        StatTile(title: "Мало", value: "\(low)", color: low > 0 ? Theme.amber : Theme.textDim)
+                        StatTile(title: tr("Товаров"), value: "\(store.data.products.count)", color: Theme.accentSoft)
+                        StatTile(title: tr("Мало"), value: "\(low)", color: low > 0 ? Theme.amber : Theme.textDim)
                     }
-                    StatTile(title: "Стоимость склада (по закупке)",
+                    StatTile(title: tr("Стоимость склада (по закупке)"),
                              value: Fmt.money(value, store.data.currency), color: Theme.teal)
                 }
 .glassRow()
 
-                Section("Остатки") {
+                Section(tr("Остатки")) {
                     if products.isEmpty {
-                        Text(search.isEmpty ? "Склад пуст. Нажмите «+», чтобы добавить товар." : "Ничего не найдено")
+                        Text(search.isEmpty ? tr("Склад пуст. Нажмите «+», чтобы добавить товар.") : tr("Ничего не найдено"))
                             .foregroundColor(.secondary)
                     }
                     ForEach(products) { p in
@@ -40,8 +40,8 @@ struct WarehouseView: View {
 .glassRow()
             }
 .appListStyle()
-            .searchable(text: $search, prompt: "Поиск товара")
-            .navigationTitle("Склад")
+            .searchable(text: $search, prompt: tr("Поиск товара"))
+            .navigationTitle(tr("Склад"))
             .navigationDestination(for: UUID.self) { id in
                 ProductDetailView(productId: id)
             }
@@ -87,12 +87,12 @@ struct ProductRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.name).font(.headline)
                 if low {
-                    Label("Мало на складе", systemImage: "exclamationmark.triangle.fill")
+                    Label(tr("Мало на складе"), systemImage: "exclamationmark.triangle.fill")
                         .font(.caption).foregroundColor(.orange)
                 }
             }
             Spacer()
-            Text("\(Fmt.qty(qty)) \(product.unit.rawValue)")
+            Text("\(Fmt.qty(qty)) \(product.unit.label)")
                 .font(.title3.bold())
                 .foregroundColor(qty < 0 ? .red : (low ? .orange : .primary))
         }
@@ -113,23 +113,23 @@ struct ProductDetailView: View {
         if let product = store.product(productId) {
             content(product)
         } else {
-            Text("Товар удалён").foregroundColor(.secondary)
+            Text(tr("Товар удалён")).foregroundColor(.secondary)
         }
     }
 
     private func content(_ p: Product) -> some View {
         let cur = store.data.currency
-        let unit = p.unit.rawValue
+        let unit = p.unit.label
         let qty = store.stock(p.id)
         return List {
             Section {
                 VStack(spacing: 6) {
-                    Text("Остаток").foregroundColor(.secondary)
+                    Text(tr("Остаток")).foregroundColor(.secondary)
                     Text("\(Fmt.qty(qty)) \(unit)")
                         .font(.system(size: 44, weight: .bold))
                         .foregroundColor(qty < 0 ? .red : .primary)
                     if store.isLow(p) {
-                        Label("Мало на складе (минимум \(Fmt.qty(p.minStock)) \(unit))",
+                        Label(tr("Мало на складе (минимум %@ %@)", "\(Fmt.qty(p.minStock))", "\(unit)"),
                               systemImage: "exclamationmark.triangle.fill")
                             .font(.footnote).foregroundColor(.orange)
                     }
@@ -145,20 +145,20 @@ struct ProductDetailView: View {
             }
 .glassRow()
 
-            Section("Сводка") {
-                LabeledContent("Пришло всего", value: "\(Fmt.qty(store.totalQty(p.id, .incoming))) \(unit)")
-                LabeledContent("Продано", value: "\(Fmt.qty(store.totalQty(p.id, .sale))) \(unit)")
-                LabeledContent("Списано", value: "\(Fmt.qty(store.totalQty(p.id, .writeoff))) \(unit)")
-                LabeledContent("Средняя цена закупки", value: Fmt.money(store.averageCost(p.id), cur) + " / \(unit)")
-                LabeledContent("Стоимость остатка", value: Fmt.money(store.stockValue(p.id), cur))
-                LabeledContent("Выручка от продаж", value: Fmt.money(store.revenue(p.id), cur))
+            Section(tr("Сводка")) {
+                LabeledContent(tr("Пришло всего"), value: "\(Fmt.qty(store.totalQty(p.id, .incoming))) \(unit)")
+                LabeledContent(tr("Продано"), value: "\(Fmt.qty(store.totalQty(p.id, .sale))) \(unit)")
+                LabeledContent(tr("Списано"), value: "\(Fmt.qty(store.totalQty(p.id, .writeoff))) \(unit)")
+                LabeledContent(tr("Средняя цена закупки"), value: Fmt.money(store.averageCost(p.id), cur) + " / \(unit)")
+                LabeledContent(tr("Стоимость остатка"), value: Fmt.money(store.stockValue(p.id), cur))
+                LabeledContent(tr("Выручка от продаж"), value: Fmt.money(store.revenue(p.id), cur))
             }
 .glassRow()
 
-            Section("История") {
+            Section(tr("История")) {
                 let moves = store.movements(of: p.id)
                 if moves.isEmpty {
-                    Text("Движений пока нет").foregroundColor(.secondary)
+                    Text(tr("Движений пока нет")).foregroundColor(.secondary)
                 }
                 ForEach(moves) { m in
                     MovementRow(move: m, unit: unit, currency: cur)
@@ -175,9 +175,9 @@ struct ProductDetailView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
-                    Button { editProduct = true } label: { Label("Изменить товар", systemImage: "pencil") }
+                    Button { editProduct = true } label: { Label(tr("Изменить товар"), systemImage: "pencil") }
                     Button(role: .destructive) { confirmDelete = true } label: {
-                        Label("Удалить товар", systemImage: "trash")
+                        Label(tr("Удалить товар"), systemImage: "trash")
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -190,14 +190,14 @@ struct ProductDetailView: View {
         .sheet(isPresented: $editProduct) {
             ProductEditor(product: p).environmentObject(store)
         }
-        .confirmationDialog("Удалить «\(p.name)» и всю историю движений?",
+        .confirmationDialog(tr("Удалить «%@» и всю историю движений?", "\(p.name)"),
                             isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Удалить", role: .destructive) {
+            Button(tr("Удалить"), role: .destructive) {
                 dismiss()
                 store.deleteProduct(p.id)
             }
         } message: {
-            Text("Записи в финансах бизнеса останутся.")
+            Text(tr("Записи в финансах бизнеса останутся."))
         }
     }
 
@@ -227,7 +227,7 @@ struct MovementRow: View {
                 .font(.title2)
             VStack(alignment: .leading, spacing: 2) {
                 Text(move.type.title)
-                Text(Fmt.shortDate.string(from: move.date) + (move.note.isEmpty ? "" : " · \(move.note)"))
+                Text(Fmt.shortDate.string(from: move.date) + (move.note.isEmpty ? "" : " · " + tr(move.note)))
                     .font(.caption).foregroundColor(.secondary).lineLimit(2)
             }
             Spacer()
@@ -266,48 +266,48 @@ struct ProductEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Название товара", text: $name)
-                    Picker("Единица измерения", selection: $unit) {
-                        Text("Килограммы (кг)").tag(StockUnit.kg)
-                        Text("Штуки (шт)").tag(StockUnit.pcs)
+                    TextField(tr("Название товара"), text: $name)
+                    Picker(tr("Единица измерения"), selection: $unit) {
+                        Text(tr("Килограммы (кг)")).tag(StockUnit.kg)
+                        Text(tr("Штуки (шт)")).tag(StockUnit.pcs)
                     }
                 }
 .glassRow()
                 Section {
                     HStack {
-                        TextField("Минимальный остаток", text: $minText).keyboardType(.decimalPad)
-                        Text(unit.rawValue).foregroundColor(.secondary)
+                        TextField(tr("Минимальный остаток"), text: $minText).keyboardType(.decimalPad)
+                        Text(unit.label).foregroundColor(.secondary)
                     }
                 } footer: {
-                    Text("Когда остаток опустится до этого значения, товар подсветится как «мало на складе». Можно оставить пустым.")
+                    Text(tr("Когда остаток опустится до этого значения, товар подсветится как «мало на складе». Можно оставить пустым."))
                 }
 .glassRow()
                 if product == nil {
                     Section {
                         HStack {
-                            TextField("Начальный остаток", text: $startQtyText).keyboardType(.decimalPad)
-                            Text(unit.rawValue).foregroundColor(.secondary)
+                            TextField(tr("Начальный остаток"), text: $startQtyText).keyboardType(.decimalPad)
+                            Text(unit.label).foregroundColor(.secondary)
                         }
                         HStack {
-                            TextField("Цена закупки за 1 \(unit.rawValue)", text: $startPriceText).keyboardType(.decimalPad)
+                            TextField(tr("Цена закупки за 1 %@", "\(unit.label)"), text: $startPriceText).keyboardType(.decimalPad)
                             Text(store.data.currency).foregroundColor(.secondary)
                         }
                     } header: {
-                        Text("Уже есть на складе?")
+                        Text(tr("Уже есть на складе?"))
                     } footer: {
-                        Text("Начальный остаток запишется как приход без записи в финансах.")
+                        Text(tr("Начальный остаток запишется как приход без записи в финансах."))
                     }
 .glassRow()
                 }
             }
 .appListStyle()
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(product == nil ? "Новый товар" : "Товар")
+            .navigationTitle(product == nil ? tr("Новый товар") : tr("Товар"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Отмена")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Сохранить", action: save).disabled(trimmed.isEmpty)
+                    Button(tr("Сохранить"), action: save).disabled(trimmed.isEmpty)
                 }
             }
         }
@@ -347,7 +347,7 @@ struct MovementEditor: View {
         _type = State(initialValue: initialType)
     }
 
-    private var unit: String { product.unit.rawValue }
+    private var unit: String { product.unit.label }
     private var qty: Double? {
         guard let v = Fmt.parse(qtyText), v > 0 else { return nil }
         return v
@@ -358,10 +358,10 @@ struct MovementEditor: View {
     private var error: String? {
         guard let q = qty else { return nil }
         if product.unit == .pcs && q != q.rounded() {
-            return "Для штучного товара укажите целое число"
+            return tr("Для штучного товара укажите целое число")
         }
         if type != .incoming && q > available + 0.000_001 {
-            return "На складе только \(Fmt.qty(available)) \(unit)"
+            return tr("На складе только %@ %@", "\(Fmt.qty(available))", "\(unit)")
         }
         return nil
     }
@@ -370,7 +370,7 @@ struct MovementEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Операция", selection: $type) {
+                    Picker(tr("Операция"), selection: $type) {
                         ForEach(MoveType.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
@@ -379,7 +379,7 @@ struct MovementEditor: View {
 
                 Section {
                     HStack {
-                        TextField("Количество", text: $qtyText)
+                        TextField(tr("Количество"), text: $qtyText)
                             .keyboardType(.decimalPad)
                             .font(.title2.bold())
                             .focused($qtyFocused)
@@ -387,13 +387,13 @@ struct MovementEditor: View {
                     }
                     if type != .writeoff {
                         HStack {
-                            TextField(type == .incoming ? "Цена закупки за 1 \(unit)" : "Цена продажи за 1 \(unit)",
+                            TextField(type == .incoming ? tr("Цена закупки за 1 %@", "\(unit)") : tr("Цена продажи за 1 %@", "\(unit)"),
                                       text: $priceText)
                                 .keyboardType(.decimalPad)
                             Text(store.data.currency).foregroundColor(.secondary)
                         }
                         if let q = qty, price > 0 {
-                            LabeledContent("Сумма", value: Fmt.money(q * price, store.data.currency))
+                            LabeledContent(tr("Сумма"), value: Fmt.money(q * price, store.data.currency))
                                 .font(.headline)
                         }
                     }
@@ -403,23 +403,23 @@ struct MovementEditor: View {
                 } header: {
                     Text(product.name)
                 } footer: {
-                    Text("Сейчас на складе: \(Fmt.qty(available)) \(unit)")
+                    Text(tr("Сейчас на складе: %@ %@", "\(Fmt.qty(available))", "\(unit)"))
                 }
 .glassRow()
 
                 if type != .writeoff {
                     Section {
-                        Toggle(type == .incoming ? "Записать расход «Закупка товара»" : "Записать доход «Продажа товара»",
+                        Toggle(type == .incoming ? tr("Записать расход «Закупка товара»") : tr("Записать доход «Продажа товара»"),
                                isOn: $writeFinance)
                     } footer: {
-                        Text("Сумма автоматически попадёт во вкладку «Бизнес».")
+                        Text(tr("Сумма автоматически попадёт во вкладку «Бизнес»."))
                     }
 .glassRow()
                 }
 
                 Section {
-                    DatePicker("Дата", selection: $date, displayedComponents: .date)
-                    TextField(type == .writeoff ? "Причина (испорчен, брак…)" : "Комментарий (поставщик, клиент…)",
+                    DatePicker(tr("Дата"), selection: $date, displayedComponents: .date)
+                    TextField(type == .writeoff ? tr("Причина (испорчен, брак…)") : tr("Комментарий (поставщик, клиент…)"),
                               text: $note, axis: .vertical)
                 }
 .glassRow()
@@ -429,13 +429,13 @@ struct MovementEditor: View {
             .navigationTitle(type.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Отмена")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Сохранить", action: save).disabled(qty == nil || error != nil)
+                    Button(tr("Сохранить"), action: save).disabled(qty == nil || error != nil)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("Готово") { qtyFocused = false; hideKeyboard() }
+                    Button(tr("Готово")) { qtyFocused = false; hideKeyboard() }
                 }
             }
             .onAppear { qtyFocused = true }

@@ -61,11 +61,11 @@ struct PaywallView: View {
                 .foregroundStyle(LinearGradient(colors: [Theme.amber, Theme.accentSoft], startPoint: .top, endPoint: .bottom))
                 .shadow(color: Theme.amber.opacity(0.5), radius: 16)
                 .padding(.top, 8)
-            Text(purchases.trialAvailable ? "7 дней бесплатно" : "Кошелёк Pro")
+            Text(purchases.trialAvailable ? tr("7 дней бесплатно") : tr("Кошелёк Pro"))
                 .font(.largeTitle.bold())
             Text(purchases.trialAvailable
-                 ? "Попробуйте всё бесплатно. Отменить можно в любой момент до конца пробного периода."
-                 : "Выберите подписку, чтобы продолжить")
+                 ? tr("Попробуйте всё бесплатно. Отменить можно в любой момент до конца пробного периода.")
+                 : tr("Выберите подписку, чтобы продолжить"))
                 .multilineTextAlignment(.center)
                 .foregroundColor(Theme.textDim)
         }
@@ -89,7 +89,7 @@ struct PaywallView: View {
                         Text(t.subtitle).font(.caption).foregroundColor(Theme.textDim)
                             .fixedSize(horizontal: false, vertical: true)
                         if let p = purchases.product(t, yearly: false) {
-                            Text("от \(p.displayPrice)/мес").font(.subheadline.bold())
+                            Text(tr("от %@/мес", "\(p.displayPrice)")).font(.subheadline.bold())
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -107,10 +107,10 @@ struct PaywallView: View {
 
     private var features: some View {
         VStack(alignment: .leading, spacing: 12) {
-            feature("person.crop.circle.fill", "Личные финансы", "Доходы и расходы по категориям, сводка за месяц", included: true)
-            feature("briefcase.fill", "Бизнес", "Приходы, расходы и прибыль", included: tier == .pro)
-            feature("shippingbox.fill", "Склад в кг и шт", "Приход, продажа, списание и остатки", included: tier == .pro)
-            feature("tablecells.fill", "Выгрузка в Excel", "Все записи и склад одним файлом", included: tier == .pro)
+            feature("person.crop.circle.fill", tr("Личные финансы"), tr("Доходы и расходы по категориям, сводка за месяц"), included: true)
+            feature("briefcase.fill", tr("Бизнес"), tr("Приходы, расходы и прибыль"), included: tier == .pro)
+            feature("shippingbox.fill", tr("Склад в кг и шт"), tr("Приход, продажа, списание и остатки"), included: tier == .pro)
+            feature("tablecells.fill", tr("Выгрузка в Excel"), tr("Все записи и склад одним файлом"), included: tier == .pro)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
@@ -139,10 +139,10 @@ struct PaywallView: View {
         if purchases.products.isEmpty {
             VStack(spacing: 10) {
                 if purchases.loadFailed {
-                    Text("Не удалось загрузить цены. Проверьте интернет.")
+                    Text(tr("Не удалось загрузить цены. Проверьте интернет."))
                         .foregroundColor(Theme.textDim)
                         .multilineTextAlignment(.center)
-                    Button("Повторить") { Task { await purchases.loadProducts() } }
+                    Button(tr("Повторить")) { Task { await purchases.loadProducts() } }
                 } else {
                     ProgressView()
                 }
@@ -166,7 +166,7 @@ struct PaywallView: View {
                     .foregroundColor(active ? Theme.accentSoft : Theme.textDim)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text(isYearly ? "Год" : "Месяц").font(.headline)
+                        Text(isYearly ? tr("Год") : tr("Месяц")).font(.headline)
                         if isYearly, let saving = saving {
                             Text("−\(saving)%")
                                 .font(.caption.bold())
@@ -176,13 +176,13 @@ struct PaywallView: View {
                         }
                     }
                     if isYearly, let product {
-                        Text(monthlyEquivalent(product) + " в месяц").font(.caption).foregroundColor(Theme.textDim)
+                        Text(tr("%@ в месяц", monthlyEquivalent(product))).font(.caption).foregroundColor(Theme.textDim)
                     }
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(product?.displayPrice ?? "—").font(.headline)
-                    Text(isYearly ? "в год" : "в месяц").font(.caption).foregroundColor(Theme.textDim)
+                    Text(isYearly ? tr("в год") : tr("в месяц")).font(.caption).foregroundColor(Theme.textDim)
                 }
             }
             .padding(14)
@@ -232,35 +232,35 @@ struct PaywallView: View {
                     .multilineTextAlignment(.center)
             }
 
-            Button("Восстановить покупки") { Task { await purchases.restore() } }
+            Button(tr("Восстановить покупки")) { Task { await purchases.restore() } }
                 .font(.subheadline)
                 .disabled(purchases.isBusy)
         }
     }
 
     private var buyTitle: String {
-        if isCurrent { return "Это ваша подписка" }
-        if purchases.tier == .personal && tier == .pro { return "Перейти на «Всё включено»" }
-        return purchases.trialAvailable ? "Начать 7 дней бесплатно" : "Оформить подписку"
+        if isCurrent { return tr("Это ваша подписка") }
+        if purchases.tier == .personal && tier == .pro { return tr("Перейти на «Всё включено»") }
+        return purchases.trialAvailable ? tr("Начать 7 дней бесплатно") : tr("Оформить подписку")
     }
 
     private func priceLine(_ product: StoreKit.Product) -> String {
-        let per = yearly ? "в год" : "в месяц"
+        let per = yearly ? tr("в год") : tr("в месяц")
         if purchases.trialAvailable, let period = product.subscription?.introductoryOffer?.period {
-            return "\(period.russian) бесплатно, затем \(product.displayPrice) \(per). Отменить можно в любой момент."
+            return tr("%@ бесплатно, затем %@ %@. Отменить можно в любой момент.", "\(period.localized)", "\(product.displayPrice)", "\(per)")
         }
-        return "\(product.displayPrice) \(per). Отменить можно в любой момент."
+        return tr("%@ %@. Отменить можно в любой момент.", "\(product.displayPrice)", "\(per)")
     }
 
     private var legal: some View {
         VStack(spacing: 8) {
-            Text("Подписка продлевается автоматически, если не отменить её как минимум за 24 часа до конца текущего периода, включая пробный. Оплата списывается с вашего Apple ID. Управлять подпиской и отменить её можно в настройках Apple ID.")
+            Text(tr("Подписка продлевается автоматически, если не отменить её как минимум за 24 часа до конца текущего периода, включая пробный. Оплата списывается с вашего Apple ID. Управлять подпиской и отменить её можно в настройках Apple ID."))
                 .font(.caption2)
                 .foregroundColor(Theme.textDim)
                 .multilineTextAlignment(.center)
             HStack(spacing: 16) {
-                Link("Конфиденциальность", destination: Purchases.privacyURL)
-                Link("Условия использования", destination: Purchases.termsURL)
+                Link(tr("Конфиденциальность"), destination: Purchases.privacyURL)
+                Link(tr("Условия использования"), destination: Purchases.termsURL)
             }
             .font(.caption)
         }
@@ -304,7 +304,7 @@ struct ProGate<Content: View>: View {
                     .buttonStyle(GlowButtonStyle())
                     .padding(.top, 8)
                     if purchases.trialAvailable {
-                        Text("Потом от \(purchases.product(required, yearly: false)?.displayPrice ?? "…") в месяц")
+                        Text(tr("Потом от %@ в месяц", "\(purchases.product(required, yearly: false)?.displayPrice ?? "…")"))
                             .font(.caption)
                             .foregroundColor(Theme.textDim)
                     }
@@ -322,7 +322,7 @@ struct ProGate<Content: View>: View {
     }
 
     private var buttonTitle: String {
-        if purchases.tier == .personal { return "Перейти на «Всё включено»" }
-        return purchases.trialAvailable ? "7 дней бесплатно" : "Оформить подписку"
+        if purchases.tier == .personal { return tr("Перейти на «Всё включено»") }
+        return purchases.trialAvailable ? tr("7 дней бесплатно") : tr("Оформить подписку")
     }
 }

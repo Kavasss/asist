@@ -36,9 +36,9 @@ struct EntryEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Тип", selection: $kind) {
-                        Text("Расход").tag(Kind.expense)
-                        Text("Доход").tag(Kind.income)
+                    Picker(tr("Тип"), selection: $kind) {
+                        Text(tr("Расход")).tag(Kind.expense)
+                        Text(tr("Доход")).tag(Kind.income)
                     }
                     .pickerStyle(.segmented)
                     HStack {
@@ -51,13 +51,13 @@ struct EntryEditor: View {
                 }
 .glassRow()
 
-                Section(kind == .expense ? "На что потрачено" : "Откуда пришло") {
+                Section(kind == .expense ? tr("На что потрачено") : tr("Откуда пришло")) {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 8) {
                         ForEach(store.categories(scope, kind)) { cat in
                             Button { categoryId = cat.id } label: {
                                 VStack(spacing: 4) {
                                     Text(cat.icon).font(.title2)
-                                    Text(cat.name)
+                                    Text(tr(cat.name))
                                         .font(.caption2)
                                         .lineLimit(2)
                                         .multilineTextAlignment(.center)
@@ -81,17 +81,17 @@ struct EntryEditor: View {
 .glassRow()
 
                 Section {
-                    DatePicker("Дата", selection: $date, displayedComponents: .date)
-                    TextField("Комментарий", text: $note, axis: .vertical)
+                    DatePicker(tr("Дата"), selection: $date, displayedComponents: .date)
+                    TextField(tr("Комментарий"), text: $note, axis: .vertical)
                 }
 .glassRow()
 
                 if entry != nil {
                     Section {
-                        Button("Удалить запись", role: .destructive) { confirmDelete = true }
+                        Button(tr("Удалить запись"), role: .destructive) { confirmDelete = true }
                     } footer: {
                         if entry?.movementId != nil {
-                            Text("Запись создана со склада. Удаление не меняет остаток товара.")
+                            Text(tr("Запись создана со склада. Удаление не меняет остаток товара."))
                         }
                     }
 .glassRow()
@@ -99,18 +99,18 @@ struct EntryEditor: View {
             }
 .appListStyle()
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(entry == nil ? (kind == .expense ? "Новый расход" : "Новый доход") : "Запись")
+            .navigationTitle(entry == nil ? (kind == .expense ? tr("Новый расход") : tr("Новый доход")) : tr("Запись"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Отмена") { dismiss() }
+                    Button(tr("Отмена")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Сохранить", action: save).disabled(!canSave)
+                    Button(tr("Сохранить"), action: save).disabled(!canSave)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("Готово") { amountFocused = false }
+                    Button(tr("Готово")) { amountFocused = false }
                 }
             }
             .onChange(of: kind) { _ in
@@ -121,8 +121,8 @@ struct EntryEditor: View {
             .onAppear {
                 if entry == nil { amountFocused = true }
             }
-            .confirmationDialog("Удалить запись?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Удалить", role: .destructive) {
+            .confirmationDialog(tr("Удалить запись?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(tr("Удалить"), role: .destructive) {
                     if let entry { store.deleteEntry(entry.id) }
                     dismiss()
                 }
