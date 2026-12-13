@@ -94,7 +94,7 @@ struct SettingsView: View {
 .appListStyle()
             .navigationTitle("Ещё")
             .sheet(isPresented: $showPaywall) {
-                PaywallView().environmentObject(purchases)
+                PaywallView(required: purchases.tier == .personal ? .pro : .personal).environmentObject(purchases)
             }
             .manageSubscriptionsSheet(isPresented: $manageSubscription)
             .alert(purchases.errorMessage ?? "",
@@ -134,16 +134,19 @@ struct SettingsView: View {
 
     @ViewBuilder private var subscriptionSection: some View {
         Section {
-            if purchases.isPro {
+            if let tier = purchases.tier {
                 HStack {
-                    Image(systemName: "crown.fill").foregroundColor(.yellow)
+                    Image(systemName: "crown.fill").foregroundColor(Theme.amber)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Кошелёк Pro активен").bold()
+                        Text("Подписка «\(tier.title)»" + (purchases.isTrial ? " · пробный период" : "")).bold()
                         if let date = purchases.expirationDate {
                             Text((purchases.willRenew ? "Продлится " : "Действует до ") + Fmt.shortDate.string(from: date))
                                 .font(.caption).foregroundColor(.secondary)
                         }
                     }
+                }
+                if tier == .personal {
+                    Button("Перейти на «Всё включено» — бизнес и склад") { showPaywall = true }
                 }
                 Button("Управлять подпиской") { manageSubscription = true }
             } else {
@@ -153,8 +156,8 @@ struct SettingsView: View {
                     HStack {
                         Image(systemName: "crown.fill").foregroundColor(.yellow)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Кошелёк Pro").bold().foregroundColor(.primary)
-                            Text("Бизнес, склад и выгрузка в Excel").font(.caption).foregroundColor(.secondary)
+                            Text(purchases.trialAvailable ? "7 дней бесплатно" : "Оформить подписку").bold().foregroundColor(.primary)
+                            Text("Личное — или всё включено: бизнес, склад, Excel").font(.caption).foregroundColor(.secondary)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").foregroundColor(.secondary)

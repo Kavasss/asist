@@ -1,23 +1,57 @@
 import StoreKit
 import SwiftUI
 
-/// Подписка «Кошелёк Pro» через StoreKit 2.
+/// Уровни подписки. Обе подписки в одной группе Apple, поэтому между ними можно
+/// переходить (апгрейд / даунгрейд), а бесплатная неделя даётся один раз.
+enum Tier: Int, Comparable, CaseIterable, Identifiable {
+    case personal = 1
+    case pro = 2
+
+    var id: Int { rawValue }
+    var title: String { self == .personal ? "Личное" : "Всё включено" }
+    var subtitle: String {
+        self == .personal ? "Личные доходы и расходы" : "Личное, бизнес, склад и Excel"
+    }
+
+    static func < (a: Tier, b: Tier) -> Bool { a.rawValue < b.rawValue }
+}
+
 @MainActor
 final class Purchases: ObservableObject {
-    static let monthlyId = "com.egorkasatkin.koshelek.pro.monthly"
-    static let yearlyId = "com.egorkasatkin.koshelek.pro.yearly"
-    static let productIds = [monthlyId, yearlyId]
+    static let personalMonthly = "com.egorkasatkin.koshelek.personal.monthly"
+    static let personalYearly = "com.egorkasatkin.koshelek.personal.yearly"
+    static let proMonthly = "com.egorkasatkin.koshelek.pro.monthly"
+    static let proYearly = "com.egorkasatkin.koshelek.pro.yearly"
+    static let productIds = [personalMonthly, personalYearly, proMonthly, proYearly]
 
     static let privacyURL = URL(string: "https://claude.ai/artifact/WzS3Yny8Ur4nHuXkbDRwRb")!
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
 
+    static func id(_ tier: Tier, yearly: Bool) -> String {
+        switch (tier, yearly) {
+        case (.personal, false): return personalMonthly
+        case (.personal, true): return personalYearly
+        case (.pro, false): return proMonthly
+        case (.pro, true): return proYearly
+        }
+    }
+
+    static func tier(of productId: String) -> Tier? {
+        if productId == proMonthly || productId == proYearly { return .pro }
+        if productId == personalMonthly || productId == personalYearly { return .personal }
+        return nil
+    }
+
     @Published private(set) var products: [StoreKit.Product] = []
-    @Published private(set) var isPro = false
+    /// Активный уровень подписки, nil — подписки нет.
+    @Published private(set) var tier: Tier?
     @Published private(set) var activeProductId: String?
     @Published private(set) var expirationDate: Date?
+    @Published private(set) var isTrial = false
     @Published private(set) var willRenew = true
     @Published private(set) var isBusy = false
     @Published private(set) var loadFailed = false
+    @Published private(set) var trialAvailable = false
     @Published var errorMessage: String?
 
     private var updatesTask: Task<Void, Never>?
@@ -41,32 +75,50 @@ final class Purchases: ObservableObject {
         updatesTask?.cancel()
     }
 
-    var monthly: StoreKit.Product? { products.first { $0.id == Self.monthlyId } }
-    var yearly: StoreKit.Product? { products.first { $0.id == Self.yearlyId } }
+    func has(_ needed: Tier) -> Bool {
+        guard let tier else { return false }
+        return tier >= needed
+    }
+
+    var isPro: Bool { has(.pro) }
+
+    func product(_ tier: Tier, yearly: Bool) -> StoreKit.Product? {
+        let id = Self.id(tier, yearly: yearly)
+        return products.first { $0.id == id }
+    }
 
     func loadProducts() async {
         loadFailed = false
         do {
             let loaded = try await StoreKit.Product.products(for: Self.productIds)
-            products = loaded.sorted { $0.price > $1.price }
+            products = loaded
             loadFailed = loaded.isEmpty
+            if let any = loaded.first, let sub = any.subscription, sub.introductoryOffer?.paymentMode == .freeTrial {
+                trialAvailable = await sub.isEligibleForIntroOffer
+            } else {
+                trialAvailable = false
+            }
         } catch {
             loadFailed = true
         }
     }
 
     func refresh() async {
-        var pro = false
+        var best: Tier?
         var active: String?
         var expires: Date?
+        var trial = false
         for await result in Transaction.currentEntitlements {
             guard case .verified(let t) = result,
-                  Self.productIds.contains(t.productID),
+                  let tier = Self.tier(of: t.productID),
                   t.revocationDate == nil else { continue }
             if let exp = t.expirationDate, exp < Date() { continue }
-            pro = true
-            active = t.productID
-            expires = t.expirationDate
+            if best == nil || tier > best! {
+                best = tier
+                active = t.productID
+                expires = t.expirationDate
+                trial = t.offerType == .introductory
+            }
         }
         var renew = true
         if let product = products.first(where: { $0.id == active }),
@@ -77,10 +129,14 @@ final class Purchases: ObservableObject {
                 }
             }
         }
-        isPro = pro
+        tier = best
         activeProductId = active
         expirationDate = expires
+        isTrial = trial
         willRenew = renew
+        if let any = products.first, let sub = any.subscription {
+            trialAvailable = sub.introductoryOffer?.paymentMode == .freeTrial ? await sub.isEligibleForIntroOffer : false
+        }
     }
 
     @discardableResult
@@ -120,14 +176,9 @@ final class Purchases: ObservableObject {
             return
         }
         await refresh()
-        if !isPro {
+        if tier == nil {
             errorMessage = "Активная подписка на этом Apple ID не найдена."
         }
-    }
-
-    func isEligibleForTrial(_ product: StoreKit.Product) async -> Bool {
-        guard let sub = product.subscription, sub.introductoryOffer?.paymentMode == .freeTrial else { return false }
-        return await sub.isEligibleForIntroOffer
     }
 }
 

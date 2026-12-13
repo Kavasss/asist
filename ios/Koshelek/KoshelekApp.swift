@@ -43,14 +43,17 @@ struct ContentView: View {
     @ViewBuilder private func page(_ t: AppTab) -> some View {
         switch t {
         case .personal:
-            FinanceView(scope: .personal)
+            ProGate(required: .personal, title: "Личные финансы", icon: "person.crop.circle.fill",
+                    text: "Доходы и расходы по категориям, сводка за месяц и разбивка «куда потратил / откуда пришло».") {
+                FinanceView(scope: .personal)
+            }
         case .business:
-            ProGate(title: "Бизнес", icon: "briefcase.fill",
+            ProGate(required: .pro, title: "Бизнес", icon: "briefcase.fill",
                     text: "Приходы и расходы бизнеса по категориям, прибыль за месяц и деньги в обороте.") {
                 FinanceView(scope: .business)
             }
         case .stock:
-            ProGate(title: "Склад", icon: "shippingbox.fill",
+            ProGate(required: .pro, title: "Склад", icon: "shippingbox.fill",
                     text: "Товары в кг и шт: приход, продажа, списание и остатки. Продажи сразу попадают в финансы бизнеса.") {
                 WarehouseView()
             }
