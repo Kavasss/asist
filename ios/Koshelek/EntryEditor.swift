@@ -49,6 +49,7 @@ struct EntryEditor: View {
                         Text(store.data.currency).font(.title2).foregroundColor(.secondary)
                     }
                 }
+.glassRow()
 
                 Section(kind == .expense ? "На что потрачено" : "Откуда пришло") {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 8) {
@@ -65,7 +66,7 @@ struct EntryEditor: View {
                                 .padding(4)
                                 .background(
                                     RoundedRectangle(cornerRadius: 10)
-                                        .fill(categoryId == cat.id ? Color.accentColor.opacity(0.2) : Color(.secondarySystemBackground))
+                                        .fill(categoryId == cat.id ? Color.accentColor.opacity(0.2) : Theme.glassStrong)
                                 )
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 10)
@@ -77,11 +78,13 @@ struct EntryEditor: View {
                     }
                     .padding(.vertical, 4)
                 }
+.glassRow()
 
                 Section {
                     DatePicker("Дата", selection: $date, displayedComponents: .date)
                     TextField("Комментарий", text: $note, axis: .vertical)
                 }
+.glassRow()
 
                 if entry != nil {
                     Section {
@@ -91,8 +94,10 @@ struct EntryEditor: View {
                             Text("Запись создана со склада. Удаление не меняет остаток товара.")
                         }
                     }
+.glassRow()
                 }
             }
+.appListStyle()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(entry == nil ? (kind == .expense ? "Новый расход" : "Новый доход") : "Запись")
             .navigationBarTitleDisplayMode(.inline)

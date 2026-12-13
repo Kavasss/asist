@@ -12,6 +12,7 @@ struct SettingsView: View {
     @State private var share: ShareItem?
     @State private var showPaywall = false
     @State private var manageSubscription = false
+    @AppStorage("palette") private var paletteId = "blue"
     @State private var importing = false
     @State private var confirmReset = false
     @State private var message: String?
@@ -23,11 +24,17 @@ struct SettingsView: View {
             Form {
                 subscriptionSection
 
+                Section("Оформление") {
+                    PalettePicker(selection: $paletteId)
+                }
+                .glassRow()
+
                 Section("Валюта") {
                     Picker("Валюта", selection: $store.data.currency) {
                         ForEach(currencies, id: \.self) { Text($0).tag($0) }
                     }
                 }
+.glassRow()
 
                 Section("Категории") {
                     NavigationLink("Личное — расходы") { CategoriesView(scope: .personal, kind: .expense) }
@@ -35,6 +42,7 @@ struct SettingsView: View {
                     NavigationLink("Бизнес — расходы") { CategoriesView(scope: .business, kind: .expense) }
                     NavigationLink("Бизнес — доходы") { CategoriesView(scope: .business, kind: .income) }
                 }
+.glassRow()
 
                 Section {
                     Button {
@@ -67,10 +75,12 @@ struct SettingsView: View {
                 } footer: {
                     Text("Все данные хранятся только на этом iPhone. Делайте резервную копию (например, в «Файлы» → iCloud Drive), чтобы не потерять их при смене телефона.")
                 }
+.glassRow()
 
                 Section {
                     Button("Удалить все данные", role: .destructive) { confirmReset = true }
                 }
+.glassRow()
 
                 Section {
                     LabeledContent("Записей", value: "\(store.data.entries.count)")
@@ -79,7 +89,9 @@ struct SettingsView: View {
                     Link("Политика конфиденциальности", destination: Purchases.privacyURL)
                     Link("Условия использования", destination: Purchases.termsURL)
                 }
+.glassRow()
             }
+.appListStyle()
             .navigationTitle("Ещё")
             .sheet(isPresented: $showPaywall) {
                 PaywallView().environmentObject(purchases)
@@ -153,6 +165,7 @@ struct SettingsView: View {
         } header: {
             Text("Подписка")
         }
+.glassRow()
     }
 
     private func run(_ action: () throws -> Void) {
@@ -199,6 +212,7 @@ struct CategoriesView: View {
             } footer: {
                 Text("Смахните влево, чтобы удалить. Записи удалённой категории останутся как «Без категории».")
             }
+.glassRow()
 
             Section("Новая категория") {
                 HStack {
@@ -210,7 +224,9 @@ struct CategoriesView: View {
                 Button("Добавить", action: add)
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
             }
+.glassRow()
         }
+.appListStyle()
         .navigationTitle((scope == .personal ? "Личное" : "Бизнес") + (kind == .expense ? " — расходы" : " — доходы"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { EditButton() }
@@ -237,5 +253,49 @@ struct CategoriesView: View {
         sub.move(fromOffsets: from, toOffset: to)
         let others = store.data.categories.filter { !($0.scope == scope && $0.kind == kind) }
         store.data.categories = others + sub
+    }
+}
+
+/// Выбор цветовой темы: ряд кружков с градиентом.
+struct PalettePicker: View {
+    @Binding var selection: String
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Palette.all) { p in
+                let active = p.id == selection
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    selection = p.id
+                } label: {
+                    VStack(spacing: 6) {
+                        ZStack {
+                            Circle()
+                                .fill(RadialGradient(colors: [p.accentSoft, p.accent, p.deep],
+                                                     center: .topLeading, startRadius: 2, endRadius: 40))
+                                .frame(width: 42, height: 42)
+                                .shadow(color: p.accent.opacity(active ? 0.8 : 0), radius: 10)
+                            Circle()
+                                .stroke(active ? Color.white : Color.white.opacity(0.15), lineWidth: active ? 2.5 : 1)
+                                .frame(width: 48, height: 48)
+                            if active {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 15, weight: .bold))
+                                    .foregroundColor(.white)
+                            }
+                        }
+                        Text(p.name)
+                            .font(.caption2)
+                            .foregroundColor(active ? .white : Theme.textDim)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.vertical, 8)
     }
 }

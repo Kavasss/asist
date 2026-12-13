@@ -43,6 +43,7 @@ struct FinanceView: View {
                     }
                     .listRowSeparator(.hidden)
                 }
+.glassRow()
 
                 Section {
                     Picker("Вид", selection: $mode) {
@@ -51,6 +52,7 @@ struct FinanceView: View {
                     }
                     .pickerStyle(.segmented)
                 }
+.glassRow()
 
                 if mode == 0 {
                     operations
@@ -58,6 +60,7 @@ struct FinanceView: View {
                     breakdown
                 }
             }
+.appListStyle()
             .navigationTitle(scope == .personal ? "Личные финансы" : "Бизнес")
             .sheet(item: $editing) { entry in
                 EntryEditor(scope: scope, entry: entry, initialKind: entry.kind)
@@ -77,10 +80,11 @@ struct FinanceView: View {
             Label(kind == .expense ? "Расход" : "Доход",
                   systemImage: kind == .expense ? "minus.circle.fill" : "plus.circle.fill")
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+                .padding(.vertical, 12)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(kind == .expense ? .expense : .income)
+        .buttonStyle(GlowButtonStyle(colors: kind == .expense
+                                     ? [Theme.accent, Theme.accentMid]
+                                     : [Color(hex: 0x10B981), Theme.teal]))
     }
 
     private var summary: some View {
@@ -116,6 +120,7 @@ struct FinanceView: View {
                 Text("Пока нет записей. Нажмите «Расход» или «Доход», чтобы добавить.")
                     .foregroundColor(.secondary)
             }
+.glassRow()
         } else {
             ForEach(days) { day in
                 Section {
@@ -136,6 +141,7 @@ struct FinanceView: View {
                         Text((total >= 0 ? "+" : "−") + Fmt.money(abs(total), store.data.currency))
                     }
                 }
+.glassRow()
             }
         }
     }
@@ -167,8 +173,8 @@ struct FinanceView: View {
                             .foregroundColor(.secondary)
                             .frame(width: 44, alignment: .trailing)
                     }
-                    ProgressView(value: row.value, total: max(total, 0.0001))
-                        .tint(breakdownKind == .income ? .income : .expense)
+                    GlowBar(fraction: row.value / max(total, 0.0001),
+                            colors: breakdownKind == .income ? Theme.incomeBar : Theme.expenseBar)
                 }
                 .padding(.vertical, 2)
             }
@@ -177,6 +183,7 @@ struct FinanceView: View {
                 Text("Всего: \(Fmt.money(total, store.data.currency))")
             }
         }
+.glassRow()
     }
 }
 
@@ -216,16 +223,23 @@ struct SummaryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundColor(.secondary)
+            HStack(spacing: 6) {
+                Circle().fill(color).frame(width: 6, height: 6).shadow(color: color, radius: 4)
+                Text(title).font(.caption).foregroundColor(Theme.textDim)
+            }
             Text(value)
                 .font(.title3.bold())
-                .foregroundColor(color)
+                .foregroundColor(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12).fill(color.opacity(0.1)))
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(LinearGradient(colors: [color.opacity(0.16), Theme.glass], startPoint: .topLeading, endPoint: .bottomTrailing))
+        )
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(color.opacity(0.25), lineWidth: 1))
     }
 }
 
@@ -239,7 +253,7 @@ struct EntryRow: View {
             Text(cat.icon)
                 .font(.title2)
                 .frame(width: 40, height: 40)
-                .background(Circle().fill(Color(.secondarySystemBackground)))
+                .background(Circle().fill(Theme.glassStrong))
             VStack(alignment: .leading, spacing: 2) {
                 Text(cat.name)
                 if !entry.note.isEmpty {

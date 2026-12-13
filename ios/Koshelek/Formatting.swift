@@ -106,6 +106,6 @@ struct Period: Equatable {
 }
 
 extension Color {
-    static let income = Color.green
-    static let expense = Color.red
+    static let income = Theme.green
+    static let expense = Theme.pink
 }

@@ -24,6 +24,7 @@ struct PaywallView: View {
                 }
                 .padding(20)
             }
+            .background(AppBackground())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundColor(.secondary) }
@@ -64,7 +65,7 @@ struct PaywallView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 16).fill(Theme.glassStrong))
     }
 
     private func feature(_ icon: String, _ title: String, _ text: String) -> some View {
@@ -135,7 +136,7 @@ struct PaywallView: View {
                 }
             }
             .padding(14)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemBackground)))
+            .background(RoundedRectangle(cornerRadius: 14).fill(Theme.glassStrong))
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(isSelected ? Color.accentColor : .clear, lineWidth: 2))
         }
         .buttonStyle(.plain)
@@ -168,9 +169,9 @@ struct PaywallView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: 28)
-                .padding(.vertical, 8)
+                .padding(.vertical, 14)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(GlowButtonStyle())
             .disabled(selected == nil || purchases.isBusy)
 
             if let product = selected {
@@ -241,7 +242,8 @@ struct ProGate<Content: View>: View {
                     Spacer()
                     Image(systemName: icon)
                         .font(.system(size: 56))
-                        .foregroundColor(.accentColor)
+                        .foregroundStyle(LinearGradient(colors: [Theme.accentSoft, Theme.teal], startPoint: .top, endPoint: .bottom))
+                        .shadow(color: Theme.accent.opacity(0.7), radius: 18)
                     Text(title).font(.title.bold())
                     Text(text)
                         .multilineTextAlignment(.center)
@@ -252,14 +254,15 @@ struct ProGate<Content: View>: View {
                     } label: {
                         Label("Открыть с Pro", systemImage: "crown.fill")
                             .frame(maxWidth: 260)
-                            .padding(.vertical, 6)
+                            .padding(.vertical, 14)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(GlowButtonStyle())
                     .padding(.top, 8)
                     Spacer()
                     Spacer()
                 }
                 .frame(maxWidth: .infinity)
+                .background(AppBackground())
                 .navigationTitle(title)
             }
             .sheet(isPresented: $showPaywall) {

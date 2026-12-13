@@ -10,27 +10,52 @@ struct KoshelekApp: App {
             ContentView()
                 .environmentObject(store)
                 .environmentObject(purchases)
+                .preferredColorScheme(.dark)
         }
     }
 }
 
 struct ContentView: View {
+    @State private var tab: AppTab = .personal
+    @AppStorage("palette") private var paletteId = "blue"
+
     var body: some View {
-        TabView {
+        let _ = (Theme.palette = Palette.named(paletteId))
+        ZStack {
+            AppBackground()
+            // Все вкладки живут одновременно, чтобы не терять прокрутку и открытые экраны.
+            ForEach(AppTab.allCases) { t in
+                page(t)
+                    .opacity(t == tab ? 1 : 0)
+                    .allowsHitTesting(t == tab)
+                    .accessibilityHidden(t != tab)
+            }
+        }
+        // Пересобираем экраны с новыми цветами при смене темы.
+        .id(paletteId)
+        .tint(Theme.accent)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            GlassTabBar(selection: $tab)
+        }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+    }
+
+    @ViewBuilder private func page(_ t: AppTab) -> some View {
+        switch t {
+        case .personal:
             FinanceView(scope: .personal)
-                .tabItem { Label("Личное", systemImage: "person.crop.circle") }
+        case .business:
             ProGate(title: "Бизнес", icon: "briefcase.fill",
                     text: "Приходы и расходы бизнеса по категориям, прибыль за месяц и деньги в обороте.") {
                 FinanceView(scope: .business)
             }
-            .tabItem { Label("Бизнес", systemImage: "briefcase") }
+        case .stock:
             ProGate(title: "Склад", icon: "shippingbox.fill",
                     text: "Товары в кг и шт: приход, продажа, списание и остатки. Продажи сразу попадают в финансы бизнеса.") {
                 WarehouseView()
             }
-            .tabItem { Label("Склад", systemImage: "shippingbox") }
+        case .more:
             SettingsView()
-                .tabItem { Label("Ещё", systemImage: "gearshape") }
         }
     }
 }

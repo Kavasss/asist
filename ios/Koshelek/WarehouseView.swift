@@ -18,12 +18,13 @@ struct WarehouseView: View {
                     let value = store.data.products.reduce(0) { $0 + store.stockValue($1.id) }
                     let low = store.data.products.filter(store.isLow).count
                     HStack(spacing: 10) {
-                        StatTile(title: "Товаров", value: "\(store.data.products.count)", color: .accentColor)
-                        StatTile(title: "Мало", value: "\(low)", color: low > 0 ? .orange : .secondary)
+                        StatTile(title: "Товаров", value: "\(store.data.products.count)", color: Theme.accentSoft)
+                        StatTile(title: "Мало", value: "\(low)", color: low > 0 ? Theme.amber : Theme.textDim)
                     }
                     StatTile(title: "Стоимость склада (по закупке)",
-                             value: Fmt.money(value, store.data.currency), color: .accentColor)
+                             value: Fmt.money(value, store.data.currency), color: Theme.teal)
                 }
+.glassRow()
 
                 Section("Остатки") {
                     if products.isEmpty {
@@ -36,7 +37,9 @@ struct WarehouseView: View {
                         }
                     }
                 }
+.glassRow()
             }
+.appListStyle()
             .searchable(text: $search, prompt: "Поиск товара")
             .navigationTitle("Склад")
             .navigationDestination(for: UUID.self) { id in
@@ -63,12 +66,13 @@ struct StatTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundColor(.secondary)
+            Text(title).font(.caption).foregroundColor(Theme.textDim)
             Text(value).font(.title3.bold()).foregroundColor(color).lineLimit(1).minimumScaleFactor(0.6)
+                .shadow(color: color.opacity(0.5), radius: 6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+        .padding(14)
+        .glass(16, fill: Theme.glassStrong)
     }
 }
 
@@ -134,11 +138,12 @@ struct ProductDetailView: View {
                 .padding(.vertical, 8)
 
                 HStack(spacing: 8) {
-                    moveButton(.incoming, .green)
-                    moveButton(.sale, .blue)
-                    moveButton(.writeoff, .gray)
+                    moveButton(.incoming, Theme.green)
+                    moveButton(.sale, Theme.accentSoft)
+                    moveButton(.writeoff, Theme.textDim)
                 }
             }
+.glassRow()
 
             Section("Сводка") {
                 LabeledContent("Пришло всего", value: "\(Fmt.qty(store.totalQty(p.id, .incoming))) \(unit)")
@@ -148,6 +153,7 @@ struct ProductDetailView: View {
                 LabeledContent("Стоимость остатка", value: Fmt.money(store.stockValue(p.id), cur))
                 LabeledContent("Выручка от продаж", value: Fmt.money(store.revenue(p.id), cur))
             }
+.glassRow()
 
             Section("История") {
                 let moves = store.movements(of: p.id)
@@ -161,7 +167,9 @@ struct ProductDetailView: View {
                     offsets.map { moves[$0].id }.forEach(store.deleteMovement)
                 }
             }
+.glassRow()
         }
+.appListStyle()
         .navigationTitle(p.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -264,6 +272,7 @@ struct ProductEditor: View {
                         Text("Штуки (шт)").tag(StockUnit.pcs)
                     }
                 }
+.glassRow()
                 Section {
                     HStack {
                         TextField("Минимальный остаток", text: $minText).keyboardType(.decimalPad)
@@ -272,6 +281,7 @@ struct ProductEditor: View {
                 } footer: {
                     Text("Когда остаток опустится до этого значения, товар подсветится как «мало на складе». Можно оставить пустым.")
                 }
+.glassRow()
                 if product == nil {
                     Section {
                         HStack {
@@ -287,8 +297,10 @@ struct ProductEditor: View {
                     } footer: {
                         Text("Начальный остаток запишется как приход без записи в финансах.")
                     }
+.glassRow()
                 }
             }
+.appListStyle()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(product == nil ? "Новый товар" : "Товар")
             .navigationBarTitleDisplayMode(.inline)
@@ -363,6 +375,7 @@ struct MovementEditor: View {
                     }
                     .pickerStyle(.segmented)
                 }
+.glassRow()
 
                 Section {
                     HStack {
@@ -392,6 +405,7 @@ struct MovementEditor: View {
                 } footer: {
                     Text("Сейчас на складе: \(Fmt.qty(available)) \(unit)")
                 }
+.glassRow()
 
                 if type != .writeoff {
                     Section {
@@ -400,6 +414,7 @@ struct MovementEditor: View {
                     } footer: {
                         Text("Сумма автоматически попадёт во вкладку «Бизнес».")
                     }
+.glassRow()
                 }
 
                 Section {
@@ -407,7 +422,9 @@ struct MovementEditor: View {
                     TextField(type == .writeoff ? "Причина (испорчен, брак…)" : "Комментарий (поставщик, клиент…)",
                               text: $note, axis: .vertical)
                 }
+.glassRow()
             }
+.appListStyle()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(type.title)
             .navigationBarTitleDisplayMode(.inline)
