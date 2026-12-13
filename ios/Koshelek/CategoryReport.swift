@@ -45,37 +45,53 @@ struct CategoryReport: View {
 
     private var pie: some View {
         GeometryReader { geo in
-            let size = min(geo.size.width, geo.size.height)
-            let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
-            let r = size / 2
-            let angles = startAngles()
-            ZStack {
-                ForEach(Array(slices.enumerated()), id: \.offset) { i, item in
-                    let p: Double = appear ? 1 : 0
-                    let a0 = angles[i] * p - 90
-                    let a1 = (angles[i] + fraction(item.1) * 360) * p - 90
-                    PieSlice(start: .degrees(a0), end: .degrees(a1))
-                        .fill(Self.color(i))
-                    PieSlice(start: .degrees(a0), end: .degrees(a1))
-                        .stroke(Color.white.opacity(0.9), lineWidth: slices.count > 1 ? 1.5 : 0)
-                }
-                ForEach(Array(slices.enumerated()), id: \.offset) { i, item in
-                    let f = fraction(item.1)
-                    if f >= 0.07 {
-                        let mid = (angles[i] + f * 180 - 90) * .pi / 180
-                        let dist = slices.count == 1 ? 0 : r * 0.62
-                        Text(item.0.name)
-                            .font(.caption.weight(.medium))
-                            .foregroundColor(.white)
-                            .shadow(color: .black.opacity(0.4), radius: 2)
-                            .lineLimit(1)
-                            .frame(maxWidth: r * 0.9)
-                            .position(x: center.x + cos(mid) * dist, y: center.y + sin(mid) * dist)
-                            .opacity(appear ? 1 : 0)
-                    }
-                }
+            pieContent(size: geo.size)
+        }
+    }
+
+    private func pieContent(size: CGSize) -> some View {
+        let angles = startAngles()
+        let r = min(size.width, size.height) / 2
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        return ZStack {
+            ForEach(0..<slices.count, id: \.self) { i in
+                sliceView(i, start: angles[i])
             }
-            .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+            ForEach(0..<slices.count, id: \.self) { i in
+                sliceLabel(i, start: angles[i], r: r, center: center)
+            }
+        }
+        .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+    }
+
+    private func sliceView(_ i: Int, start: Double) -> some View {
+        let p: Double = appear ? 1 : 0
+        let sweep: Double = fraction(slices[i].1) * 360
+        let a0: Double = start * p - 90
+        let a1: Double = (start + sweep) * p - 90
+        let line: CGFloat = slices.count > 1 ? 1.5 : 0
+        return PieSlice(start: .degrees(a0), end: .degrees(a1))
+            .fill(Self.color(i))
+            .overlay(PieSlice(start: .degrees(a0), end: .degrees(a1))
+                .stroke(Color.white.opacity(0.9), lineWidth: line))
+    }
+
+    @ViewBuilder
+    private func sliceLabel(_ i: Int, start: Double, r: CGFloat, center: CGPoint) -> some View {
+        let f: Double = fraction(slices[i].1)
+        if f >= 0.07 {
+            let mid: Double = (start + f * 180 - 90) * Double.pi / 180
+            let dist: CGFloat = slices.count == 1 ? 0 : r * 0.62
+            let x: CGFloat = center.x + CGFloat(cos(mid)) * dist
+            let y: CGFloat = center.y + CGFloat(sin(mid)) * dist
+            Text(slices[i].0.name)
+                .font(.caption.weight(.medium))
+                .foregroundColor(.white)
+                .shadow(color: .black.opacity(0.4), radius: 2)
+                .lineLimit(1)
+                .frame(maxWidth: r * 0.9)
+                .position(x: x, y: y)
+                .opacity(appear ? 1 : 0)
         }
     }
 
