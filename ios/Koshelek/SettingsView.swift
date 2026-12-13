@@ -8,7 +8,10 @@ private struct ShareItem: Identifiable {
 
 struct SettingsView: View {
     @EnvironmentObject var store: Store
+    @EnvironmentObject var purchases: Purchases
     @State private var share: ShareItem?
+    @State private var showPaywall = false
+    @State private var manageSubscription = false
     @State private var importing = false
     @State private var confirmReset = false
     @State private var message: String?
@@ -18,6 +21,8 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                subscriptionSection
+
                 Section("Валюта") {
                     Picker("Валюта", selection: $store.data.currency) {
                         ForEach(currencies, id: \.self) { Text($0).tag($0) }
@@ -43,9 +48,19 @@ struct SettingsView: View {
                         Label("Восстановить из копии", systemImage: "square.and.arrow.down")
                     }
                     Button {
-                        run { share = ShareItem(url: try store.exportCSV()) }
+                        if purchases.isPro {
+                            run { share = ShareItem(url: try store.exportCSV()) }
+                        } else {
+                            showPaywall = true
+                        }
                     } label: {
-                        Label("Выгрузить в Excel (CSV)", systemImage: "tablecells")
+                        HStack {
+                            Label("Выгрузить в Excel (CSV)", systemImage: "tablecells")
+                            if !purchases.isPro {
+                                Spacer()
+                                Image(systemName: "crown.fill").foregroundColor(.yellow)
+                            }
+                        }
                     }
                 } header: {
                     Text("Данные")
@@ -60,10 +75,21 @@ struct SettingsView: View {
                 Section {
                     LabeledContent("Записей", value: "\(store.data.entries.count)")
                     LabeledContent("Товаров", value: "\(store.data.products.count)")
-                    LabeledContent("Версия", value: "1.0")
+                    LabeledContent("Версия", value: appVersion)
+                    Link("Политика конфиденциальности", destination: Purchases.privacyURL)
+                    Link("Условия использования", destination: Purchases.termsURL)
                 }
             }
             .navigationTitle("Ещё")
+            .sheet(isPresented: $showPaywall) {
+                PaywallView().environmentObject(purchases)
+            }
+            .manageSubscriptionsSheet(isPresented: $manageSubscription)
+            .alert(purchases.errorMessage ?? "",
+                   isPresented: Binding(get: { purchases.errorMessage != nil && !showPaywall },
+                                        set: { if !$0 { purchases.errorMessage = nil } })) {
+                Button("OK", role: .cancel) {}
+            }
             .sheet(item: $share) { item in
                 ActivityView(items: [item.url])
             }
@@ -87,6 +113,45 @@ struct SettingsView: View {
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button("OK", role: .cancel) {}
             }
+        }
+    }
+
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+    }
+
+    @ViewBuilder private var subscriptionSection: some View {
+        Section {
+            if purchases.isPro {
+                HStack {
+                    Image(systemName: "crown.fill").foregroundColor(.yellow)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Кошелёк Pro активен").bold()
+                        if let date = purchases.expirationDate {
+                            Text((purchases.willRenew ? "Продлится " : "Действует до ") + Fmt.shortDate.string(from: date))
+                                .font(.caption).foregroundColor(.secondary)
+                        }
+                    }
+                }
+                Button("Управлять подпиской") { manageSubscription = true }
+            } else {
+                Button {
+                    showPaywall = true
+                } label: {
+                    HStack {
+                        Image(systemName: "crown.fill").foregroundColor(.yellow)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Кошелёк Pro").bold().foregroundColor(.primary)
+                            Text("Бизнес, склад и выгрузка в Excel").font(.caption).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundColor(.secondary)
+                    }
+                }
+                Button("Восстановить покупки") { Task { await purchases.restore() } }
+            }
+        } header: {
+            Text("Подписка")
         }
     }
 

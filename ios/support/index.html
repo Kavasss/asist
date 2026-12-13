@@ -1,0 +1,94 @@
+<title>Кошелёк — поддержка</title>
+<meta name="claude:search" content="Страница поддержки и политика конфиденциальности iOS-приложения «Кошелёк» для учёта личных финансов, бизнеса и склада. Объясняет, что данные хранятся только на iPhone, как работает подписка Pro и как её отменить. Простой документ на белом фоне с зелёным акцентом.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a plain reference document for app users and App Store reviewers
+   IDEA the app's own settings screen: calm rows, one green accent from the app icon
+   PICTURE a phone-shaped card showing where the data lives (only on the device)
+   COLOUR white ground, ink #101418, app green #0f766e, soft green tint for the key card
+   TYPE Manrope 800 for headings + Manrope 400/600 for text
+   LAYOUT laptop: title + summary left, device card right; below one reading column. Phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1412);--ink:light-dark(#101418,#e8efed);--mute:light-dark(#55605d,#9fb0ab);--acc:light-dark(#0f766e,#4fd1c0);--tint:light-dark(#e7f5f2,#13302b);--line:light-dark(#dfe7e5,#24332f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:800}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.01em;margin:40px 0 10px;font-weight:800}
+p,li{max-width:68ch}
+.lead{font-size:18px;color:var(--mute);margin:0 0 20px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.facts li{background:var(--tint);border-radius:12px;padding:12px 14px;font-weight:600;font-size:15px}
+.facts b{display:block;color:var(--acc);font-size:20px}
+.phone{justify-self:center;width:min(260px,100%);aspect-ratio:9/17;border:10px solid var(--ink);border-radius:38px;padding:22px 16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.phone .t{font-weight:800;font-size:20px;margin-bottom:4px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:14px}
+.row span:last-child{font-weight:600;white-space:nowrap}
+.lock{margin-top:auto;background:var(--acc);color:#fff;border-radius:14px;padding:12px;font-size:14px;font-weight:600;text-align:center}
+.doc{border-top:1px solid var(--line)}
+a{color:var(--acc)}
+.box{background:var(--tint);border-radius:14px;padding:16px 18px;margin:14px 0;max-width:68ch}
+.en{color:var(--mute);font-size:15px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.phone{width:min(220px,70%)}}
+</style>
+
+<section class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Кошелёк: поддержка и конфиденциальность</h1>
+      <p class="lead">«Кошелёк» — приложение для iPhone, в котором ведут личные доходы и расходы, финансы бизнеса и остатки склада в килограммах и штуках.</p>
+      <ul class="facts">
+        <li><b>0</b>данных отправляется нам</li>
+        <li><b>Нет</b>регистрации и аккаунта</li>
+        <li><b>Нет</b>рекламы и аналитики</li>
+      </ul>
+    </div>
+    <div class="phone" aria-label="Схема: все записи хранятся на iPhone">
+      <div class="t">Ваш iPhone</div>
+      <div class="row"><span>Личные записи</span><span>на устройстве</span></div>
+      <div class="row"><span>Бизнес</span><span>на устройстве</span></div>
+      <div class="row"><span>Склад, кг и шт</span><span>на устройстве</span></div>
+      <div class="row"><span>Резервная копия</span><span>где решите вы</span></div>
+      <div class="lock">Никуда не отправляется</div>
+    </div>
+  </div>
+</section>
+
+<section class="band doc">
+  <div class="wrap">
+    <h2 id="privacy">Политика конфиденциальности</h2>
+    <p>Действует с 13 декабря 2026 года.</p>
+    <p><b>Мы не собираем ваши данные.</b> Всё, что вы вводите в приложение — суммы, категории, комментарии, товары и остатки, — хранится только в памяти вашего iPhone. У приложения нет сервера, регистрации, рекламы, систем аналитики и отслеживания.</p>
+    <p><b>Резервные копии и выгрузка.</b> Если вы сами сохраняете резервную копию или файл для Excel, он передаётся туда, куда вы выберете (например, «Файлы», iCloud Drive или мессенджер). Дальше за этот файл отвечает выбранный вами сервис.</p>
+    <p><b>Покупки.</b> Подписку «Кошелёк Pro» оформляет и обрабатывает Apple. Мы не получаем ваше имя, e-mail или данные карты — только подтверждение от Apple, что подписка активна.</p>
+    <p><b>Удаление данных.</b> Удалить всё можно в приложении: «Ещё» → «Удалить все данные», или просто удалив приложение с iPhone.</p>
+    <p><b>Дети.</b> Приложение не предназначено специально для детей и не собирает данные о них.</p>
+    <p><b>Изменения.</b> Если политика изменится, новая версия появится на этой странице с новой датой.</p>
+
+    <h2 id="subscription">Подписка Кошелёк Pro</h2>
+    <p>Личный учёт бесплатный. Подписка открывает разделы «Бизнес» и «Склад» и выгрузку в Excel. Есть подписка на месяц и на год, новым пользователям — 7 дней бесплатно.</p>
+    <div class="box">
+      <p><b>Как отменить:</b> «Настройки» iPhone → ваше имя → «Подписки» → «Кошелёк» → «Отменить подписку». Отменить нужно хотя бы за 24 часа до конца периода, иначе подписка продлится автоматически.</p>
+      <p><b>Сменили телефон?</b> Откройте «Ещё» → «Восстановить покупки» с тем же Apple ID.</p>
+    </div>
+    <p>Возврат денег оформляется через Apple: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. Условия использования — <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">стандартное лицензионное соглашение Apple (EULA)</a>.</p>
+
+    <h2 id="faq">Частые вопросы</h2>
+    <p><b>Как перенести данные на новый iPhone?</b> На старом: «Ещё» → «Сохранить резервную копию» → сохраните файл в iCloud Drive. На новом: «Ещё» → «Восстановить из копии».</p>
+    <p><b>Можно ли вести товар в килограммах и в штуках?</b> Да, единица выбирается для каждого товара. Для килограммов можно вводить дробные значения, например 12,5.</p>
+    <p><b>Почему продажа не уменьшила остаток?</b> Остаток меняется, только когда продажа записана во вкладке «Склад». Запись дохода во вкладке «Бизнес» склад не меняет.</p>
+
+    <h2 id="en">In English</h2>
+    <p class="en">Koshelek is a personal finance, business bookkeeping and inventory app for iPhone. We collect no data: everything you enter stays on your device, and there are no accounts, servers, ads or analytics. Subscriptions (Koshelek Pro, monthly or yearly, auto-renewing) are processed by Apple; cancel any time in Settings → Apple ID → Subscriptions at least 24 hours before the period ends. Terms of use: Apple's standard EULA.</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">© 2026 Кошелёк</div>
+</footer>

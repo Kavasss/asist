@@ -39,3 +39,4 @@ jobs:
             ios/Koshelek.xcodeproj
             ios/Koshelek
             ios/project.yml
+            ios/Koshelek.storekit
