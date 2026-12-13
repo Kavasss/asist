@@ -1,0 +1,138 @@
+import SwiftUI
+
+/// Отчёт по категориям: круговая диаграмма + цветные полосы с процентами.
+struct CategoryReport: View {
+    let slices: [(Category, Double)]
+    let total: Double
+    let currency: String
+
+    static let colors: [Color] = [
+        Color(red: 0.36, green: 0.61, blue: 0.78),   // голубой
+        Color(red: 0.61, green: 0.42, blue: 0.78),   // фиолетовый
+        Color(red: 0.81, green: 0.37, blue: 0.51),   // розовый
+        Color(red: 0.79, green: 0.63, blue: 0.25),   // золотой
+        Color(red: 0.48, green: 0.67, blue: 0.28),   // зелёный
+        Color(red: 0.25, green: 0.70, blue: 0.66),   // бирюзовый
+        Color(red: 0.89, green: 0.50, blue: 0.27),   // оранжевый
+        Color(red: 0.42, green: 0.48, blue: 0.85),   // индиго
+        Color(red: 0.70, green: 0.45, blue: 0.35),   // коричневый
+        Color(red: 0.55, green: 0.58, blue: 0.62),   // серый
+    ]
+    static func color(_ i: Int) -> Color { colors[i % colors.count] }
+
+    @State private var appear = false
+
+    private func fraction(_ v: Double) -> Double { v / max(total, 0.0001) }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 2) {
+                Text("Всего").font(.caption).foregroundColor(.secondary)
+                Text(Fmt.money(total, currency)).font(.title2.weight(.semibold))
+            }
+            pie
+                .frame(width: 230, height: 230)
+                .padding(.vertical, 4)
+            VStack(spacing: 0) {
+                ForEach(Array(slices.enumerated()), id: \.offset) { i, item in
+                    bar(i, item.0, item.1)
+                }
+            }
+            .clipped()
+        }
+        .onAppear { withAnimation(.easeOut(duration: 0.7)) { appear = true } }
+    }
+
+    private var pie: some View {
+        GeometryReader { geo in
+            let size = min(geo.size.width, geo.size.height)
+            let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
+            let r = size / 2
+            let angles = startAngles()
+            ZStack {
+                ForEach(Array(slices.enumerated()), id: \.offset) { i, item in
+                    let p: Double = appear ? 1 : 0
+                    let a0 = angles[i] * p - 90
+                    let a1 = (angles[i] + fraction(item.1) * 360) * p - 90
+                    PieSlice(start: .degrees(a0), end: .degrees(a1))
+                        .fill(Self.color(i))
+                    PieSlice(start: .degrees(a0), end: .degrees(a1))
+                        .stroke(Color.white.opacity(0.9), lineWidth: slices.count > 1 ? 1.5 : 0)
+                }
+                ForEach(Array(slices.enumerated()), id: \.offset) { i, item in
+                    let f = fraction(item.1)
+                    if f >= 0.07 {
+                        let mid = (angles[i] + f * 180 - 90) * .pi / 180
+                        let dist = slices.count == 1 ? 0 : r * 0.62
+                        Text(item.0.name)
+                            .font(.caption.weight(.medium))
+                            .foregroundColor(.white)
+                            .shadow(color: .black.opacity(0.4), radius: 2)
+                            .lineLimit(1)
+                            .frame(maxWidth: r * 0.9)
+                            .position(x: center.x + cos(mid) * dist, y: center.y + sin(mid) * dist)
+                            .opacity(appear ? 1 : 0)
+                    }
+                }
+            }
+            .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+        }
+    }
+
+    private func startAngles() -> [Double] {
+        var acc = 0.0
+        return slices.map { item in
+            defer { acc += fraction(item.1) * 360 }
+            return acc
+        }
+    }
+
+    private func bar(_ i: Int, _ cat: Category, _ value: Double) -> some View {
+        let f = fraction(value)
+        return HStack(spacing: 10) {
+            Text(cat.icon).font(.title3)
+            Text(cat.name).lineLimit(1)
+            Spacer(minLength: 8)
+            Text("\(Int((f * 100).rounded()))%")
+                .frame(width: 48, alignment: .trailing)
+            Text(Fmt.money(value, currency))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(minWidth: 80, alignment: .trailing)
+        }
+        .font(.body.weight(.medium))
+        .foregroundColor(.white)
+        .padding(.horizontal, 14)
+        .frame(height: 48)
+        .background(alignment: .leading) {
+            GeometryReader { geo in
+                Self.color(i).opacity(0.85)
+                    .frame(width: max(6, geo.size.width * f * (appear ? 1 : 0)))
+            }
+        }
+    }
+}
+
+struct PieSlice: Shape {
+    var start: Angle
+    var end: Angle
+
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(start.degrees, end.degrees) }
+        set { start = .degrees(newValue.first); end = .degrees(newValue.second) }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        let r = min(rect.width, rect.height) / 2
+        var p = Path()
+        if end.degrees - start.degrees >= 359.99 {
+            p.addEllipse(in: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+            return p
+        }
+        p.move(to: c)
+        p.addArc(center: c, radius: r, startAngle: start, endAngle: end, clockwise: false)
+        p.closeSubpath()
+        return p
+    }
+}

@@ -161,26 +161,12 @@ struct FinanceView: View {
             if rows.isEmpty {
                 Text("Нет данных за этот период").foregroundColor(.secondary)
             }
-            ForEach(rows, id: \.key) { row in
-                let cat = store.category(row.key)
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text(cat.icon)
-                        Text(cat.name)
-                        Spacer()
-                        Text(Fmt.money(row.value, store.data.currency)).bold()
-                        Text("\(Int((row.value / max(total, 0.0001) * 100).rounded()))%")
-                            .foregroundColor(.secondary)
-                            .frame(width: 44, alignment: .trailing)
-                    }
-                    GlowBar(fraction: row.value / max(total, 0.0001),
-                            colors: breakdownKind == .income ? Theme.incomeBar : Theme.expenseBar)
-                }
-                .padding(.vertical, 2)
-            }
-        } footer: {
-            if total > 0 {
-                Text("Всего: \(Fmt.money(total, store.data.currency))")
+            if !rows.isEmpty {
+                CategoryReport(
+                    slices: rows.map { (store.category($0.key), $0.value) },
+                    total: total,
+                    currency: store.data.currency)
+                    .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
             }
         }
 .glassRow()
