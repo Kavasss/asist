@@ -377,6 +377,10 @@ def main():
     (tmp / "render.js").write_text(RENDER_JS)
     subprocess.run(["node", str(tmp / "render.js"), str(tmp / "jobs.json")], check=True,
                    env={**os.environ, "NODE_PATH": subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()})
+    from PIL import Image  # PNG → JPEG: App Store принимает оба, JPEG в 6 раз меньше
+    for _, png in jobs:
+        Image.open(png).convert("RGB").save(png[:-4] + ".jpg", quality=92, optimize=True)
+        os.remove(png)
     print("done", OUT)
 
 
