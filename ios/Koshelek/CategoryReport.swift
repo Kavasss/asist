@@ -33,12 +33,12 @@ struct CategoryReport: View {
             pie
                 .frame(width: 190, height: 190)
                 .padding(.vertical, 4)
-            VStack(spacing: 0) {
+            VStack(spacing: 8) {
                 ForEach(Array(slices.enumerated()), id: \.offset) { i, item in
                     bar(i, item.0, item.1)
                 }
             }
-            .clipped()
+            .padding(.horizontal, 14)
         }
         .onAppear { withAnimation(.easeOut(duration: 0.7)) { appear = true } }
     }
@@ -118,14 +118,20 @@ struct CategoryReport: View {
         }
         .font(.body.weight(.medium))
         .foregroundColor(.white)
-        .padding(.horizontal, 14)
-        .frame(height: 48)
+        .padding(.horizontal, 12)
+        .frame(height: 46)
         .background(alignment: .leading) {
             GeometryReader { geo in
-                Self.color(i).opacity(0.85)
-                    .frame(width: max(6, geo.size.width * f * (appear ? 1 : 0)))
+                ZStack(alignment: .leading) {
+                    Color.white.opacity(0.06)
+                    Self.color(i).opacity(0.85)
+                        .frame(width: max(14, geo.size.width * f * (appear ? 1 : 0)))
+                }
             }
         }
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .stroke(Color.white.opacity(0.08), lineWidth: 1))
     }
 }
 
