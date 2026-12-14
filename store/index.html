@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/store.css">
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <nav class="nav">
+      <a href="#info" data-page="info">INFO</a>
+      <a href="#" data-page="shop">JPG</a>
+    </nav>
+    <a href="#" class="logo" id="logo" data-page="shop"></a>
+    <div class="icons">
+      <button id="openSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.5 15.5 21 21"/></svg></button>
+      <button id="openCart" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 7h14l-1 13H6L5 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="badge" id="badge" hidden>0</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap" id="view"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="pay">
+      <span style="background:#1f72cd">AMEX</span><span style="background:#fff;color:#000">Pay</span>
+      <span style="background:#222">blik</span><span style="background:#fff;color:#555">G Pay</span>
+      <span style="background:#ffb3c7;color:#000">Klarna</span><span style="background:#fff;color:#0099df">Maestro</span>
+      <span style="background:#222;color:#f79e1b">MC</span><span style="background:#5a31f4">shop</span>
+      <span style="background:#e21836">Union</span><span style="background:#1434cb">VISA</span>
+    </div>
+    <div class="copy" id="copy"></div>
+  </div>
+</footer>
+
+<!-- search -->
+<div class="search" id="search">
+  <div class="wrap row"><input id="q" type="search" placeholder="Search" autocomplete="off"><button class="close" data-close>×</button></div>
+</div>
+
+<!-- product -->
+<div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+
+<!-- cart -->
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <div class="row"><h2>Your cart</h2><button class="close" data-close>×</button></div>
+  <div class="items" id="items"></div>
+  <div id="cartFoot"></div>
+</aside>
+
+<div class="overlay" id="overlay"></div>
+<div class="toast" id="toast"></div>
+
+<script src="assets/products.js"></script>
+<script src="assets/store.js"></script>
+</body>
+</html>
