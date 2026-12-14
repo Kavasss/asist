@@ -37,7 +37,8 @@ struct ContentView: View {
         .id(paletteId + langId)
         .environment(\.locale, L10n.lang.locale)
         .tint(Theme.accent)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        // Панель плавает поверх экранов; списки сами оставляют под ней место (tabBarSpace).
+        .overlay(alignment: .bottom) {
             GlassTabBar(selection: $tab)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)

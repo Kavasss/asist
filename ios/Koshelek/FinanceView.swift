@@ -61,6 +61,7 @@ struct FinanceView: View {
                 }
             }
 .appListStyle()
+.tabBarSpace()
             .navigationTitle(scope == .personal ? tr("Личные финансы") : tr("Бизнес"))
             .sheet(item: $editing) { entry in
                 EntryEditor(scope: scope, entry: entry, initialKind: entry.kind)

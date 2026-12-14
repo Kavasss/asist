@@ -310,6 +310,7 @@ struct ProGate<Content: View>: View {
                     }
                     Spacer()
                     Spacer()
+                    Color.clear.frame(height: GlassTabBar.height)
                 }
                 .frame(maxWidth: .infinity)
                 .background(AppBackground())

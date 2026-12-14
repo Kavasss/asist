@@ -40,6 +40,7 @@ struct WarehouseView: View {
 .glassRow()
             }
 .appListStyle()
+.tabBarSpace()
             .searchable(text: $search, prompt: tr("Поиск товара"))
             .navigationTitle(tr("Склад"))
             .navigationDestination(for: UUID.self) { id in
@@ -170,6 +171,7 @@ struct ProductDetailView: View {
 .glassRow()
         }
 .appListStyle()
+.tabBarSpace()
         .navigationTitle(p.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

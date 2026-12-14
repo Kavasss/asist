@@ -117,6 +117,7 @@ struct SettingsView: View {
 .glassRow()
             }
 .appListStyle()
+.tabBarSpace()
             .navigationTitle(tr("Ещё"))
             .sheet(isPresented: $showPaywall) {
                 PaywallView(required: purchases.tier == .personal ? .pro : .personal).environmentObject(purchases)
@@ -255,6 +256,7 @@ struct CategoriesView: View {
 .glassRow()
         }
 .appListStyle()
+.tabBarSpace()
         .navigationTitle(scope == .personal
             ? (kind == .expense ? tr("Личное — расходы") : tr("Личное — доходы"))
             : (kind == .expense ? tr("Бизнес — расходы") : tr("Бизнес — доходы")))

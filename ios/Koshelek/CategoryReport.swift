@@ -31,7 +31,7 @@ struct CategoryReport: View {
                 Text(Fmt.money(total, currency)).font(.title2.weight(.semibold))
             }
             pie
-                .frame(width: 230, height: 230)
+                .frame(width: 190, height: 190)
                 .padding(.vertical, 4)
             VStack(spacing: 0) {
                 ForEach(Array(slices.enumerated()), id: \.offset) { i, item in

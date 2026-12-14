@@ -113,6 +113,13 @@ extension View {
             .background(AppBackground())
     }
 
+    /// Место внизу списка под плавающую панель вкладок, чтобы она не закрывала последние строки.
+    func tabBarSpace() -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear.frame(height: GlassTabBar.height)
+        }
+    }
+
     /// Стеклянный фон строк секции.
     func glassRow() -> some View {
         listRowBackground(Theme.glass)
@@ -183,6 +190,9 @@ enum AppTab: Int, CaseIterable, Identifiable {
 }
 
 struct GlassTabBar: View {
+    /// Высота панели с отступами (для запаса под ней в списках).
+    static let height: CGFloat = 84
+
     @Binding var selection: AppTab
     @Namespace private var pill
 
