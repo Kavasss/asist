@@ -52,6 +52,8 @@ struct PaywallView: View {
             }
         }
         .interactiveDismissDisabled(!closable)
+        // Лист открывается отдельно от главного окна — явно держим тёмную тему, иначе текст становится чёрным.
+        .preferredColorScheme(.dark)
     }
 
     private var header: some View {
@@ -124,8 +126,9 @@ struct PaywallView: View {
                 .foregroundColor(included ? Theme.accentSoft : Theme.textDim)
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).bold()
+                Text(title).bold().foregroundColor(.white)
                 Text(text).font(.subheadline).foregroundColor(Theme.textDim)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             Image(systemName: included ? "checkmark" : "xmark")
